@@ -1,0 +1,176 @@
+<section class="pchat">
+  <aside class="pchat__list">
+    <header class="pchat__list-header">
+      <h2>Messages</h2>
+      <span class="pchat__list-count" *ngIf="conversations.length">{{ conversations.length }}</span>
+      <button class="pchat__new-btn" type="button" (click)="openFinder()" aria-label="Start new chat">+</button>
+    </header>
+
+    <div class="pchat__search">
+      <input type="text" placeholder="Search by doctor name…" [(ngModel)]="searchTerm" />
+    </div>
+
+    <div class="pchat__list-body">
+      <div class="pchat__empty" *ngIf="!loadingConvos && filtered.length === 0">
+        <p>No conversations yet.</p>
+        <small>Tap “+” to start chatting with a doctor.</small>
+      </div>
+
+      <button
+        *ngFor="let c of filtered; trackBy: trackByConv"
+        class="pchat__conv"
+        [class.pchat__conv--active]="c._id === activeId"
+        (click)="openConversation(c._id)"
+      >
+        <span class="pchat__avatar">{{ initials(c.peer?.fullName) }}</span>
+        <span class="pchat__conv-body">
+          <span class="pchat__conv-top">
+            <span class="pchat__conv-name">{{ c.peer?.fullName || 'Unknown' }}</span>
+            <span class="pchat__conv-time" *ngIf="c.lastMessage?.createdAt">
+              {{ c.lastMessage?.createdAt | date:'shortTime' }}
+            </span>
+          </span>
+          <span class="pchat__conv-bottom">
+            <span class="pchat__conv-preview">{{ c.lastMessage?.body || 'Say hello' }}</span>
+            <span class="pchat__conv-badge" *ngIf="c.unread > 0">
+              {{ c.unread > 99 ? '99+' : c.unread }}
+            </span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="pchat__pane">
+    <ng-container *ngIf="active; else noActive">
+      <header class="pchat__pane-header">
+        <span class="pchat__avatar pchat__avatar--lg">{{ initials(active.peer?.fullName) }}</span>
+        <div class="pchat__pane-meta">
+          <h3>{{ active.peer?.fullName || 'Unknown' }}</h3>
+          <small *ngIf="active.peer?.phone">{{ active.peer?.phone }}</small>
+        </div>
+        <button
+          type="button"
+          class="pchat__history-toggle"
+          (click)="toggleHistory()"
+          [attr.aria-expanded]="historyOpen"
+          title="View chat-extension payment history"
+        >
+          {{ historyOpen ? 'Hide payments' : 'Payment history' }}
+        </button>
+      </header>
+
+      <div class="pchat__history" *ngIf="historyOpen">
+        <div class="pchat__history-loading" *ngIf="historyLoading">Loading payments…</div>
+        <div class="pchat__history-error" *ngIf="!historyLoading && historyError">{{ historyError }}</div>
+        <div class="pchat__history-empty" *ngIf="!historyLoading && !historyError && history.length === 0">
+          No chat-extension payments for this conversation yet.
+        </div>
+        <ul class="pchat__history-list" *ngIf="!historyLoading && history.length > 0">
+          <li *ngFor="let p of history" class="pchat__history-item">
+            <div class="pchat__history-row">
+              <strong>₹{{ p.amount }}</strong>
+              <span class="pchat__history-date">{{ p.createdAt | date:'medium' }}</span>
+            </div>
+            <small class="pchat__history-meta">
+              Extended chat to {{ p.extendedTo | date:'mediumDate' }} · {{ p.razorpayPaymentId }}
+            </small>
+          </li>
+        </ul>
+      </div>
+
+      <div class="pchat__thread" #thread>
+        <div class="pchat__thread-loading" *ngIf="loadingMessages">Loading messages…</div>
+        <div class="pchat__thread-empty" *ngIf="!loadingMessages && messages.length === 0">
+          <p>No messages yet. Start the conversation below.</p>
+        </div>
+        <div
+          *ngFor="let m of messages; trackBy: trackByMsg"
+          class="pchat__msg"
+          [class.pchat__msg--mine]="isMine(m)"
+        >
+          <div class="pchat__bubble">
+            <p>{{ m.body }}</p>
+            <span class="pchat__msg-time">{{ m.createdAt | date:'shortTime' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="pchat__composer">
+        <div class="pchat__paywall" *ngIf="paywall">
+          <div class="pchat__paywall-text">
+            <strong>Your 7-day free chat window has ended.</strong>
+            <small>Pay to continue chatting with {{ active.peer?.fullName || 'this doctor' }} for another 7 days.</small>
+            <small class="pchat__paywall-error" *ngIf="payError">{{ payError }}</small>
+          </div>
+          <button
+            type="button"
+            class="pchat__pay-btn"
+            (click)="payNow()"
+            [disabled]="paying"
+          >
+            {{ paying ? 'Processing…' : 'Pay & continue' }}
+          </button>
+        </div>
+        <textarea
+          [(ngModel)]="draft"
+          (keydown)="onKey($event)"
+          rows="1"
+          placeholder="Type a message…"
+          [disabled]="sending || paywall"
+        ></textarea>
+        <button
+          class="pchat__send"
+          [disabled]="!draft.trim() || sending || paywall"
+          (click)="send()"
+        >
+          Send
+        </button>
+      </footer>
+    </ng-container>
+
+    <ng-template #noActive>
+      <div class="pchat__placeholder">
+        <h3>Select a conversation</h3>
+        <p>Choose a doctor on the left, or use “+” to find one.</p>
+      </div>
+    </ng-template>
+  </main>
+
+  <!-- Doctor finder modal -->
+  <div class="pchat__finder" *ngIf="showFinder" (click)="closeFinder()">
+    <div class="pchat__finder-card" (click)="$event.stopPropagation()">
+      <header>
+        <h3>Find a doctor</h3>
+        <button type="button" class="pchat__finder-close" (click)="closeFinder()" aria-label="Close">×</button>
+      </header>
+      <div class="pchat__finder-search">
+        <input
+          type="text"
+          placeholder="Search doctor by name or phone…"
+          [ngModel]="finderQuery"
+          (ngModelChange)="onFinderInput($event)"
+          autofocus
+        />
+      </div>
+      <div class="pchat__finder-body">
+        <div class="pchat__finder-loading" *ngIf="finderLoading">Searching…</div>
+        <div class="pchat__finder-empty" *ngIf="!finderLoading && finderResults.length === 0">
+          <p>No doctors found.</p>
+        </div>
+        <button
+          *ngFor="let u of finderResults; trackBy: trackByUser"
+          type="button"
+          class="pchat__finder-item"
+          (click)="startWith(u)"
+        >
+          <span class="pchat__avatar">{{ initials(u.fullName) }}</span>
+          <span class="pchat__finder-meta">
+            <span class="pchat__finder-name">{{ u.fullName || 'Unnamed' }}</span>
+            <span class="pchat__finder-phone" *ngIf="u.phone">{{ u.phone }}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,169 @@
+<section class="pd">
+  <!-- Back button -->
+  <button type="button" class="pd-back" (click)="goBack()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 18l-6-6 6-6"/>
+    </svg>
+    Back to Payments
+  </button>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="pd-loading">
+    <div class="pd-sk pd-sk--title"></div>
+    <div class="pd-sk pd-sk--card"></div>
+    <div class="pd-sk pd-sk--card"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && error" class="pd-error">
+    <p>{{ error }}</p>
+    <button (click)="goBack()">Go Back</button>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && payment" class="pd-content">
+
+    <!-- Payment Summary Card -->
+    <div class="pd-card pd-card--summary">
+      <div class="pd-card__header">
+        <h3>Payment Summary</h3>
+        <span class="pd-badge" [ngClass]="statusClass">{{ statusLabel }}</span>
+      </div>
+      <div class="pd-meta">
+        <div class="pd-meta__row">
+          <span class="pd-meta__label">Amount</span>
+          <span class="pd-meta__value pd-meta__value--amount">{{ rupees(payment.amount) }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.paymentMethod">
+          <span class="pd-meta__label">Payment Method</span>
+          <span class="pd-meta__value">{{ payment.paymentMethod | titlecase }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.razorpayPaymentId">
+          <span class="pd-meta__label">Reference ID</span>
+          <span class="pd-meta__value pd-meta__value--mono">{{ payment.razorpayPaymentId }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.razorpayOrderId">
+          <span class="pd-meta__label">Order ID</span>
+          <span class="pd-meta__value pd-meta__value--mono">{{ payment.razorpayOrderId }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.paidAt">
+          <span class="pd-meta__label">Paid On</span>
+          <span class="pd-meta__value">{{ payment.paidAt | date:'dd MMM yyyy, h:mm a' }}</span>
+        </div>
+        <div class="pd-meta__row">
+          <span class="pd-meta__label">Created</span>
+          <span class="pd-meta__value">{{ payment.createdAt | date:'dd MMM yyyy, h:mm a' }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.failureReason">
+          <span class="pd-meta__label">Failure Reason</span>
+          <span class="pd-meta__value pd-meta__value--error">{{ payment.failureReason }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointment Card -->
+    <div class="pd-card" *ngIf="appointment || payment.bookingDraft">
+      <div class="pd-card__header">
+        <h3>Appointment</h3>
+        <span class="pd-badge pd-badge--sm" *ngIf="appointment">{{ appointmentStatusLabel }}</span>
+      </div>
+      <div class="pd-meta">
+        <div class="pd-meta__row">
+          <span class="pd-meta__label">Date & Time</span>
+          <span class="pd-meta__value">
+            {{ (appointment?.date || payment.bookingDraft?.date) | date:'EEE, dd MMM yyyy, h:mm a' }}
+          </span>
+        </div>
+        <div class="pd-meta__row">
+          <span class="pd-meta__label">Slot</span>
+          <span class="pd-meta__value">{{ slotLabel }}</span>
+        </div>
+        <div class="pd-meta__row">
+          <span class="pd-meta__label">Consultation Type</span>
+          <span class="pd-meta__value">{{ consultationTypeLabel }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.bookingDraft?.fullName">
+          <span class="pd-meta__label">Booked For</span>
+          <span class="pd-meta__value">{{ payment.bookingDraft.fullName }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doctor & Establishment Card -->
+    <div class="pd-card" *ngIf="payment.doctor || payment.establishment">
+      <div class="pd-card__header">
+        <h3>Doctor & Clinic</h3>
+      </div>
+      <div class="pd-meta">
+        <div class="pd-meta__row" *ngIf="payment.doctor?.fullName">
+          <span class="pd-meta__label">Doctor</span>
+          <span class="pd-meta__value">Dr. {{ payment.doctor.fullName }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.establishment?.name">
+          <span class="pd-meta__label">Clinic / Hospital</span>
+          <span class="pd-meta__value">{{ payment.establishment.name }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.establishment?.address?.city">
+          <span class="pd-meta__label">City</span>
+          <span class="pd-meta__value">{{ payment.establishment.address.city }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Refund Card -->
+    <div class="pd-card pd-card--refund" *ngIf="payment.refund">
+      <div class="pd-card__header">
+        <h3>Refund Details</h3>
+      </div>
+      <div class="pd-meta">
+        <div class="pd-meta__row">
+          <span class="pd-meta__label">Refund Amount</span>
+          <span class="pd-meta__value pd-meta__value--amount">{{ rupees(payment.refund.amount) }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.cancellationFee">
+          <span class="pd-meta__label">Cancellation Fee</span>
+          <span class="pd-meta__value">{{ rupees(payment.refund.cancellationFee) }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.cancelledBy">
+          <span class="pd-meta__label">Cancelled By</span>
+          <span class="pd-meta__value">{{ payment.refund.cancelledBy | titlecase }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.reason">
+          <span class="pd-meta__label">Reason</span>
+          <span class="pd-meta__value">{{ payment.refund.reason }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.policy">
+          <span class="pd-meta__label">Policy</span>
+          <span class="pd-meta__value">{{ payment.refund.policy | titlecase }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.razorpayRefundId">
+          <span class="pd-meta__label">Refund ID</span>
+          <span class="pd-meta__value pd-meta__value--mono">{{ payment.refund.razorpayRefundId }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.initiatedAt">
+          <span class="pd-meta__label">Initiated</span>
+          <span class="pd-meta__value">{{ payment.refund.initiatedAt | date:'dd MMM yyyy, h:mm a' }}</span>
+        </div>
+        <div class="pd-meta__row" *ngIf="payment.refund.processedAt">
+          <span class="pd-meta__label">Processed</span>
+          <span class="pd-meta__value">{{ payment.refund.processedAt | date:'dd MMM yyyy, h:mm a' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="pd-actions">
+      <button class="pd-btn pd-btn--receipt"
+              *ngIf="['paid','refund_pending','refunded','refund_failed'].includes(payment.status)"
+              (click)="downloadReceipt()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Download Receipt
+      </button>
+    </div>
+
+  </div>
+</section>

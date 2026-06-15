@@ -1,0 +1,674 @@
+@use "sass:color";
+@use "tools.mediaquery" as *;
+@use "tools.typography" as *;
+@use "settings.containers" as *;
+@use "variable.scss" as *;
+
+// ---------------------------------------------------------------------------
+// Cancel Booking — Modern Healthcare UI (Mobile First)
+// Mirrors the Confirm Booking design language with a danger/cancelled theme.
+// ---------------------------------------------------------------------------
+
+$cb-primary: $purple; // #45197c
+$cb-primary-soft: $light-purple; // #f3eaff
+$cb-success: #16a34a;
+$cb-danger: #e11d48;
+$cb-danger-soft: #fff1f2;
+$cb-text: #0f172a;
+$cb-muted: #64748b;
+$cb-surface: #ffffff;
+$cb-surface-alt: #f8fafc;
+$cb-border: #e5e7eb;
+$cb-radius: 14px;
+$cb-radius-lg: 20px;
+$cb-shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
+  0 8px 24px rgba(15, 23, 42, 0.06);
+
+.cb {
+  background: linear-gradient(180deg, #fdf2f4 0%, #f8fafc 220px, #f8fafc 100%);
+  min-height: calc(100vh - 140px);
+  padding: 16px 16px 140px;
+  box-sizing: border-box;
+
+  @media screen and (min-width: 768px) {
+    padding: 32px 24px 80px;
+  }
+
+  &__shell {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    @media screen and (max-width: 767px) {
+      padding-top: 56px; // clear fixed mobile header
+    }
+  }
+}
+
+// ---------------- Top Bar ----------------
+.cb-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+
+  &__back {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid $cb-border;
+    background: $cb-surface;
+    color: $cb-text;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      background: $cb-surface-alt;
+      border-color: color.adjust($cb-border, $lightness: -6%);
+    }
+  }
+
+  h3 {
+    @include font-sans_pro-semibold($size: 16px);
+    color: $cb-text;
+    margin: 0;
+    flex: 1;
+    text-align: center;
+
+    @media screen and (min-width: 768px) {
+      @include font-sans_pro-semibold($size: 18px);
+    }
+  }
+
+  &__spacer {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+// ---------------- Hero ----------------
+.cb-hero {
+  text-align: center;
+  padding: 16px 16px 4px;
+  animation: cb-fade-in 0.4s ease-out both;
+
+  &__check {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: $cb-danger;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 12px 28px rgba(225, 29, 72, 0.28);
+    animation: cb-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+    svg {
+      width: 44px;
+      height: 44px;
+      position: relative;
+      z-index: 2;
+
+      path {
+        stroke-dasharray: 60;
+        stroke-dashoffset: 60;
+        animation: cb-draw 0.5s 0.2s ease-out forwards;
+      }
+    }
+
+    &.pulse-ring::before,
+    &.pulse-ring::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid $cb-danger;
+      opacity: 0;
+      animation: cb-pulse 2.4s ease-out infinite;
+    }
+
+    &.pulse-ring::after {
+      animation-delay: 1.2s;
+    }
+  }
+
+  h2 {
+    @include font-sans_pro-semibold($size: 22px);
+    color: $cb-text;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+
+    @media screen and (min-width: 768px) {
+      @include font-sans_pro-semibold($size: 26px);
+    }
+  }
+
+  p {
+    @include font-sans_pro-regular($size: 14px);
+    color: $cb-muted;
+    margin: 0 auto;
+    max-width: 380px;
+    line-height: 1.5;
+
+    @media screen and (min-width: 768px) {
+      @include font-sans_pro-regular($size: 15px);
+    }
+  }
+}
+
+// ---------------- Steps ----------------
+.cb-steps {
+  list-style: none;
+  margin: 4px 0;
+  padding: 14px 12px;
+  background: $cb-surface;
+  border: 1px solid $cb-border;
+  border-radius: $cb-radius-lg;
+  box-shadow: $cb-shadow;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  animation: cb-slide-up 0.45s ease-out both;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  &__dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: $cb-surface-alt;
+    border: 2px solid $cb-border;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all 0.2s ease;
+  }
+
+  &__line {
+    flex: 1;
+    height: 2px;
+    background: $cb-border;
+    border-radius: 2px;
+    margin-top: -22px;
+
+    &.is-done {
+      background: $cb-success;
+    }
+
+    &.is-cancelled {
+      background: repeating-linear-gradient(
+        90deg,
+        $cb-danger 0,
+        $cb-danger 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+  }
+
+  &__label {
+    @include font-sans_pro-regular($size: 11px);
+    color: $cb-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    @media screen and (min-width: 768px) {
+      @include font-sans_pro-regular($size: 12px);
+    }
+  }
+
+  &__item.is-done {
+    .cb-steps__dot {
+      background: $cb-success;
+      border-color: $cb-success;
+      color: $white;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+    }
+
+    .cb-steps__label {
+      color: $cb-text;
+      font-weight: 600;
+    }
+  }
+
+  &__item.is-cancelled {
+    .cb-steps__dot {
+      background: $cb-danger;
+      border-color: $cb-danger;
+      color: $white;
+      box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
+    }
+
+    .cb-steps__label {
+      color: $cb-danger;
+      font-weight: 600;
+    }
+  }
+}
+
+// ---------------- Card (generic) ----------------
+.cb-card {
+  background: $cb-surface;
+  border: 1px solid $cb-border;
+  border-radius: $cb-radius-lg;
+  box-shadow: $cb-shadow;
+  padding: 16px;
+  animation: cb-slide-up 0.45s ease-out both;
+
+  @media screen and (min-width: 768px) {
+    padding: 20px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    h4 {
+      @include font-sans_pro-semibold($size: 14px);
+      color: $cb-text;
+      margin: 0;
+      letter-spacing: 0.02em;
+      flex: 1;
+    }
+  }
+
+  &__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: $cb-danger-soft;
+    color: $cb-danger;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  &__badge {
+    @include font-sans_pro-semibold($size: 11px);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $cb-danger;
+    background: $cb-danger-soft;
+    border: 1px solid rgba($cb-danger, 0.25);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+}
+
+// ---------------- Appointment meta ----------------
+.cb-card--appt {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, $cb-danger 0%, #f43f5e 100%);
+    border-radius: 4px 0 0 4px;
+  }
+}
+
+.cb-meta {
+  display: flex;
+  flex-direction: column;
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed $cb-border;
+
+    &:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    &:first-of-type {
+      padding-top: 4px;
+    }
+  }
+
+  &__label {
+    @include font-sans_pro-regular($size: 13px);
+    color: $cb-muted;
+
+    @media screen and (min-width: 768px) {
+      @include font-sans_pro-regular($size: 14px);
+    }
+  }
+
+  &__value {
+    @include font-sans_pro-semibold($size: 14px);
+    color: $cb-text;
+    text-align: right;
+
+    @media screen and (min-width: 768px) {
+      @include font-sans_pro-semibold($size: 15px);
+    }
+
+    &--strike {
+      text-decoration: line-through;
+      text-decoration-color: rgba($cb-danger, 0.55);
+      text-decoration-thickness: 1.5px;
+      color: $cb-muted;
+    }
+  }
+}
+
+// ---------------- Person card (doctor) ----------------
+.cb-card--person {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05),
+      0 12px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $cb-primary;
+    outline-offset: 2px;
+  }
+}
+
+.cb-person {
+  &__avatar {
+    flex-shrink: 0;
+
+    img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid $cb-primary-soft;
+
+      @media screen and (min-width: 768px) {
+        width: 72px;
+        height: 72px;
+      }
+    }
+  }
+
+  &__meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    h2 {
+      @include font-sans_pro-semibold($size: 16px);
+      color: $cb-text;
+      margin: 0;
+      line-height: 1.3;
+
+      @media screen and (min-width: 768px) {
+        @include font-sans_pro-semibold($size: 18px);
+      }
+    }
+
+    p {
+      @include font-sans_pro-regular($size: 13px);
+      color: $cb-muted;
+      margin: 0;
+      line-height: 1.4;
+
+      @media screen and (min-width: 768px) {
+        @include font-sans_pro-regular($size: 14px);
+      }
+    }
+  }
+
+  &__role {
+    @include font-sans_pro-regular($size: 11px);
+    color: $cb-primary;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  &__addr {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 4px !important;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: $cb-muted;
+    }
+  }
+
+  &__chev {
+    color: $cb-muted;
+    flex-shrink: 0;
+  }
+}
+
+// ---------------- Action buttons ----------------
+.cb-actions {
+  display: flex;
+  gap: 10px;
+
+  &__btn {
+    flex: 1;
+    height: 48px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    @include font-sans_pro-semibold($size: 14px);
+    transition: transform 0.15s ease, box-shadow 0.2s ease,
+      background-color 0.2s ease, border-color 0.2s ease;
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $cb-primary;
+      outline-offset: 2px;
+    }
+
+    &--ghost {
+      background: $cb-surface;
+      color: $cb-text;
+      border-color: $cb-border;
+
+      &:hover {
+        background: $cb-surface-alt;
+        border-color: color.adjust($cb-border, $lightness: -6%);
+      }
+    }
+
+    &--primary {
+      background: $cb-primary;
+      color: $white;
+      box-shadow: 0 8px 20px rgba(69, 25, 124, 0.25);
+
+      &:hover {
+        background: color.adjust($cb-primary, $lightness: -4%);
+        box-shadow: 0 10px 24px rgba(69, 25, 124, 0.32);
+      }
+    }
+  }
+}
+
+// ---------------- Sticky CTA (mobile) ----------------
+.cb-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-top: 1px solid $cb-border;
+  z-index: 30;
+
+  &__btn {
+    width: 100%;
+    max-width: 528px;
+    margin: 0 auto;
+    display: block;
+    height: 52px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    background: $cb-primary;
+    color: $white;
+    @include font-sans_pro-semibold($size: 15px);
+    box-shadow: 0 8px 20px rgba(69, 25, 124, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.2s ease,
+      background-color 0.2s ease;
+
+    &:hover {
+      background: color.adjust($cb-primary, $lightness: -4%);
+      box-shadow: 0 10px 24px rgba(69, 25, 124, 0.32);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+
+  @media screen and (min-width: 768px) {
+    display: none; // desktop uses inline action buttons only
+  }
+}
+
+// On desktop, show both action buttons inline; on mobile, hide the duplicate
+// "Book Again" inline button since the sticky CTA already provides it.
+@media screen and (max-width: 767px) {
+  .cb-actions__btn--primary {
+    display: none;
+  }
+
+  .cb-actions {
+    .cb-actions__btn--ghost {
+      flex: 1;
+    }
+  }
+}
+
+// ---------------- Footer note ----------------
+.cb-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0 8px;
+  text-align: center;
+  @include font-sans_pro-regular($size: 12px);
+  color: $cb-muted;
+  line-height: 1.5;
+
+  svg {
+    flex-shrink: 0;
+    color: $cb-primary;
+  }
+
+  @media screen and (min-width: 768px) {
+    @include font-sans_pro-regular($size: 13px);
+  }
+}
+
+// ---------------- Animations ----------------
+@keyframes cb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cb-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cb-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cb-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cb-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb,
+  .cb-hero,
+  .cb-card {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

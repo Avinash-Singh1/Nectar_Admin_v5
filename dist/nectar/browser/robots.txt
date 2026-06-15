@@ -1,0 +1,96 @@
+# =====================================================================
+# NectarPlus Health – robots.txt
+# Goal: maximise Google's ability to crawl & index public SEO landing
+# pages while excluding private user flows, search/filter permutations,
+# and tracking-parameter variants that create duplicate content.
+# =====================================================================
+
+User-agent: *
+Allow: /
+
+# --- Essential resources Googlebot needs to render the page ---
+Allow: /assets/
+Allow: /*.css$
+Allow: /*.js$
+Allow: /*.mjs$
+Allow: /*.json$
+Allow: /*.svg$
+Allow: /*.png$
+Allow: /*.jpg$
+Allow: /*.jpeg$
+Allow: /*.webp$
+Allow: /*.gif$
+Allow: /*.ico$
+Allow: /*.woff$
+Allow: /*.woff2$
+
+# --- Private / authenticated areas (no SEO value) ---
+# NOTE: /doctor/ and /hospital/ are the doctor & hospital portal dashboards.
+# Public SEO pages live at /:city/doctor/:slug and /:city/hospital/:slug
+# (city prefix), so they remain crawlable.
+Disallow: /auth/
+Disallow: /register/
+Disallow: /profile/
+Disallow: /patient/
+Disallow: /doctor/
+Disallow: /hospital/
+Disallow: /patient-login
+Disallow: /doctor-login
+Disallow: /hospital-login
+Disallow: /admin/
+Disallow: /dashboard/
+
+# --- Transactional flows that must not be indexed ---
+Disallow: /appointment-booking
+Disallow: /cancel-booking
+Disallow: /confirm-booking
+Disallow: /reschedule-booking
+Disallow: /appointment-completed
+Disallow: /payment/
+Disallow: /checkout/
+Disallow: /thank-you
+
+# --- Internal search query URLs (low-value, infinite permutations) ---
+# Note: only block the bare /search entry point and any query-string variants.
+# /search-results is intentionally left crawlable so the in-page <meta robots
+# noindex> tag is honoured. Disallowing it would prevent Google from ever
+# seeing the noindex directive.
+Disallow: /search$
+Disallow: /search?
+Disallow: /*?q=
+Disallow: /*?query=
+Disallow: /*?keyword=
+
+# --- Faceted filters & pagination (canonical points to base page) ---
+Disallow: /*?*page=
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+Disallow: /*?*offset=
+Disallow: /*?*limit=
+
+# --- Tracking parameters (cause duplicate content) ---
+Disallow: /*?*utm_
+Disallow: /*?*gclid=
+Disallow: /*?*fbclid=
+Disallow: /*?*msclkid=
+Disallow: /*?*ref=
+Disallow: /*?*sessionid=
+
+# --- API endpoints should never be indexed ---
+Disallow: /api/
+
+# --- Be friendly to Google's image & video bots ---
+User-agent: Googlebot-Image
+Allow: /assets/
+Allow: /*.png$
+Allow: /*.jpg$
+Allow: /*.jpeg$
+Allow: /*.webp$
+Allow: /*.svg$
+
+# --- Sitemaps ---
+# The split sitemap-index is the only authoritative entry point. The legacy
+# single-file /sitemap.xml is kept routable for backward compatibility but is
+# no longer advertised here, to focus crawl budget on the chunked index.
+Sitemap: https://nectarplus.health/sitemap-index.xml
+

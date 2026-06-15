@@ -1,0 +1,67 @@
+<div class="vr-modal">
+  <header class="vr-header">
+    <div class="vr-title">
+      <span class="vr-dot"></span>
+      <div>
+        <strong>Video consultation</strong>
+        <small *ngIf="data?.doctorName">with {{ data.doctorName }}</small>
+      </div>
+    </div>
+    <button class="vr-icon-btn" (click)="close()" aria-label="Close">×</button>
+  </header>
+
+  <div class="vr-body">
+    <!-- Loading -->
+    <div *ngIf="loading" class="vr-state">
+      <div class="vr-spinner"></div>
+      <p>Connecting…</p>
+    </div>
+
+    <!-- Waiting for doctor -->
+    <div *ngIf="!loading && waitingForDoctor" class="vr-state vr-state--wait">
+      <div class="vr-spinner"></div>
+      <p><strong>Waiting for the doctor to start…</strong></p>
+      <p class="muted">{{ error }}</p>
+      <p class="muted small">We'll keep checking automatically.</p>
+    </div>
+
+    <!-- Hard error -->
+    <div *ngIf="!loading && error && !waitingForDoctor && !meetingUrl" class="vr-state vr-state--error">
+      <p>{{ error }}</p>
+      <div class="vr-actions">
+        <button class="vr-btn vr-btn--primary" (click)="fetchLink()">Retry</button>
+        <button class="vr-btn vr-btn--ghost" (click)="close()">Close</button>
+      </div>
+    </div>
+
+    <!-- Meet iframe (likely to be blocked → fallback) -->
+    <div *ngIf="meetingUrl && !iframeBlocked" class="vr-frame-wrap">
+      <iframe
+        class="vr-frame"
+        [src]="safeMeetingUrl"
+        allow="camera; microphone; fullscreen; display-capture; autoplay; clipboard-read; clipboard-write"
+        allowfullscreen
+      ></iframe>
+      <div class="vr-frame-hint">
+        Trouble seeing the call?
+        <button class="link-btn" (click)="iframeBlocked = true">Open in new tab</button>
+      </div>
+    </div>
+
+    <!-- Fallback: open in new tab -->
+    <div *ngIf="meetingUrl && iframeBlocked" class="vr-fallback">
+      <div class="vr-fallback-card">
+        <h3>Your video room is ready</h3>
+        <p class="muted">
+          For the best quality, Google Meet will open in a new tab.
+          Allow camera &amp; microphone when prompted.
+        </p>
+        <div class="vr-actions">
+          <button class="vr-btn vr-btn--primary" (click)="openInNewTab()">Open Meet in new tab</button>
+          <button class="vr-btn vr-btn--ghost" (click)="copyLink()">Copy link</button>
+        </div>
+        <p class="meet-url">{{ meetingUrl }}</p>
+      </div>
+    </div>
+  </div>
+</div>

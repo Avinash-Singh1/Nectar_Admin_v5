@@ -1,0 +1,76 @@
+<section *ngIf="topLocalities?.length || topCities?.length || topSpecializations?.length">
+
+  <!-- 1. Hospitals in Top Localities -->
+  <div class="wrap" *ngIf="topLocalities?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Hospitals in Top Localities in {{ city | titlecase }}</h2>
+      </summary>
+      <ul class="seo-block__list listing-grid">
+        <li *ngFor="let loc of topLocalities.slice(0, 12)">
+          <a [routerLink]="getLocalityLink(loc)" (click)="scrollToTop()">
+            Hospitals in {{ loc | titlecase }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- 2. Best Hospitals by Speciality in City -->
+  <div class="wrap" *ngIf="topSpecializations?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Best Hospitals by Speciality in {{ city | titlecase }}</h2>
+      </summary>
+      <ul class="seo-block__list listing-grid">
+        <li *ngFor="let spec of topSpecializations.slice(0, 12)">
+          <a [routerLink]="getSpecLink(spec.slug)" (click)="scrollToTop()">
+            Best {{ spec.hospitalType }} in {{ city | titlecase }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- 3. Best Hospitals in Top Cities -->
+  <div class="wrap" *ngIf="topCities?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Best Hospitals in Top Cities</h2>
+      </summary>
+      <ul class="seo-block__list listing-grid">
+        <li *ngFor="let c of topCities.slice(0, 15)">
+          <a [routerLink]="getCityHospitalsLink(c)" (click)="scrollToTop()">
+            Best Hospitals in {{ c | titlecase }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- 4. Cross-links: Clinics + Doctors in City -->
+  <div class="wrap">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Also Explore in {{ city | titlecase }}</h2>
+      </summary>
+      <ul class="seo-block__list listing-grid">
+        <li>
+          <a [routerLink]="getCityClinicsLink()" (click)="scrollToTop()">
+            Clinics in {{ city | titlecase }}
+          </a>
+        </li>
+        <li>
+          <a [routerLink]="getCityDoctorsLink()" (click)="scrollToTop()">
+            Best Doctors in {{ city | titlecase }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+</section>

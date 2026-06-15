@@ -1,0 +1,29 @@
+{
+  "/sitemap-index.xml": {
+    "target": "http://localhost:6000",
+    "secure": false,
+    "pathRewrite": {
+      "^/sitemap-index.xml": "/api/v1/sitemap-index.xml"
+    },
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/sitemap-*.xml": {
+    "target": "http://localhost:6000",
+    "secure": false,
+    "pathRewrite": {
+      "^/sitemap-(.*)\\.xml": "/api/v1/sitemap/$1.xml"
+    },
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/sitemap.xml": {
+    "target": "http://localhost:6000",
+    "secure": false,
+    "pathRewrite": {
+      "^/sitemap.xml": "/api/v1/sitemap-index.xml"
+    },
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

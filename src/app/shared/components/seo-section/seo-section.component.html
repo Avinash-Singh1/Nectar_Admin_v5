@@ -1,0 +1,214 @@
+<section>
+
+  <!--
+    ============================================================
+    Single-render SEO blocks (desktop + mobile share one DOM)
+
+    Each block is a <details> element that:
+      - is open by default in SSR (so Googlebot of any UA sees full
+        content and all internal links inline);
+      - styled as a flat "section-box" on desktop (summary acts as h2,
+        no toggle affordance);
+      - styled as a collapsible accordion on mobile (summary acts as
+        the accordion button; user can tap to close).
+
+    The CSS contract lives in seo-section.component.scss under
+    `.seo-block` / `.seo-block__summary` / `.seo-block__list`.
+    ============================================================ -->
+
+  <!-- Doctor in Locality -->
+  <div class="wrap" *ngIf="localityWiseData?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">{{ doctorDetail?.specialization?.[0]?.name | capitalizeFirst }} in Top localities</h2>
+      </summary>
+      <ul class="seo-block__list Listing-Item">
+        <li *ngFor="let item of localityWiseData; trackBy: trackBySlug">
+          <a
+            *ngIf="city && doctorDetail?.specialization?.[0]?.name && item.locality"
+            [routerLink]="[
+              '/',
+              formatdata(city),
+              formatdata(doctorDetail.specialization[0].name),
+              formatdata(item.locality)
+            ]"
+            (click)="triggerScrollToTop()"
+          >
+            {{ doctorDetail.specialization[0].name | capitalizeFirst }} in {{ item.locality | capitalizeFirst }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- City specialization -->
+  <div class="wrap" *ngIf="citySpecialization?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Best Doctor Specialities in {{ city | capitalizeFirst }}</h2>
+      </summary>
+      <ul class="seo-block__list Listing-Item">
+        <li *ngFor="let item of citySpecialization">
+          <a
+            [routerLink]="['/', formatdata(city), formatdata(item.name)]"
+            (click)="triggerScrollToTop()"
+          >
+            {{ item.name }} in {{ city | capitalizeFirst }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+
+
+
+
+  <!-- description start -->
+  <ng-container *ngFor="let item of data?.slice(0, 1)">
+    <div class="wrap" *ngIf="item">
+      <!-- <h2
+        *ngIf="seo_citys?.length && doctorDetail?.specialization?.[0]?.name"
+        class="related-links-heading"
+        style="padding-top: 24px; font-weight: 600; font-size: 19px"
+      >
+        Best Healthcare, Right at Your Fingertips
+      </h2> -->
+
+      <!-- Description -->
+      <div class="description" *ngIf="allowDescription && item?.description">
+        <div
+          class="content"
+          [class.collapsed]="!isExpanded"
+          [innerHTML]="item?.description | safeHtml"
+        ></div>
+        <button (click)="toggleDescription()">
+          {{ isExpanded ? "Read Less" : "Read More" }}
+        </button>
+      </div>
+
+      <!-- Sections list — single render for both viewports -->
+      <details class="seo-block seo-block--sections" *ngIf="item?.sections?.length" open>
+        <summary class="seo-block__summary">
+          <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+          <h2 class="seo-block__title">Related links</h2>
+        </summary>
+        <div class="seo-block__sections section-container">
+          <div *ngFor="let section of item.sections; let i = index" class="section-box">
+            <div class="link-heading">{{ section.title }}</div>
+            <ul>
+              <li
+                #linksList
+                class="Listing-Item"
+                *ngFor="let link of section.content.split('<br>')"
+                [innerHTML]="link | safeHtml"
+              ></li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <!-- Top Cities for current specialization -->
+      <details
+        class="seo-block"
+        *ngIf="seo_citys?.length && doctorDetail?.specialization?.[0]?.name"
+        open
+      >
+        <summary class="seo-block__summary">
+          <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+          <h2 class="seo-block__title">Best {{ doctorDetail?.specialization?.[0]?.name | capitalizeFirst }} in Top Cities</h2>
+        </summary>
+        <ul class="seo-block__list Listing-Item">
+          <li *ngFor="let item of seo_citys.slice(0, 16)">
+            <a
+              [routerLink]="['/', formatdata(item.city), formatdata(doctorDetail?.specialization?.[0]?.name)]"
+              (click)="triggerScrollToTop()"
+            >
+              Best {{ doctorDetail?.specialization?.[0]?.name | capitalizeFirst }} in {{ item.city | capitalizeFirst }}
+            </a>
+          </li>
+        </ul>
+      </details>
+    </div>
+  </ng-container>
+  <!-- description end-->
+
+
+
+
+
+
+
+
+  <!-- All city doctors -->
+  <div class="wrap" *ngIf="cityDoctors?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Best Doctors in Top Cities</h2>
+      </summary>
+      <ul class="seo-block__list Listing-Item">
+        <li *ngFor="let city of cityDoctors.slice(0, 15)">
+          <a
+            [routerLink]="['/', formatdata(city), 'doctors']"
+            (click)="triggerScrollToTop()"
+          >
+            Best Doctors in {{ city | capitalizeFirst }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- Doctor's nearby hospitals -->
+  <div class="wrap" *ngIf="DocHospitalURLS?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Best Hospitals Near You</h2>
+      </summary>
+      <ul class="seo-block__list Listing-Item">
+        <li *ngFor="let item of DocHospitalURLS; trackBy: trackBySlug">
+          <a
+            [routerLink]="[
+              '/',
+              formatdata(item.address.city),
+              'hospital',
+              formatdata(item?.profileSlug)
+            ]"
+            (click)="triggerScrollToTop()"
+          >
+            {{ item?.name | capitalizeFirst }} in {{ item.address.city | capitalizeFirst }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- Top-Rated Hospitals (HospitalURLS input) -->
+  <div class="wrap" *ngIf="HospitalURLS?.length">
+    <details class="seo-block" open>
+      <summary class="seo-block__summary">
+        <img loading="lazy" class="seo-block__icon" src="assets/images/doctor-details/purple-service.svg" alt="" width="22" height="22" />
+        <h2 class="seo-block__title">Top-Rated Hospitals | Find &amp; Book Doctors</h2>
+      </summary>
+      <ul class="seo-block__list Listing-Item">
+        <li *ngFor="let item of HospitalURLS; trackBy: trackBySlug">
+          <a
+            [routerLink]="[
+              '/',
+              formatdata(item.address.city),
+              'hospital',
+              formatdata(item?.profileSlug)
+            ]"
+            (click)="triggerScrollToTop()"
+          >
+            {{ item?.name }} in {{ item.address.city }}
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+</section>

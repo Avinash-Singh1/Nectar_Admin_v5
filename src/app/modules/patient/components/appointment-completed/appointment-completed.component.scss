@@ -1,0 +1,496 @@
+@use "variable.scss" as *;
+
+/* ────────────────────────────────────────────────────────────
+   Appointment-Completed — Mobile-First, Modern Healthcare UI
+   ──────────────────────────────────────────────────────────── */
+
+/* ── Font stack ── */
+$ff: 'Source Sans Pro', system-ui, -apple-system, sans-serif;
+
+/* ── Palette ── */
+$bg:          #f5f3f8;
+$surface:     #ffffff;
+$primary:     #45197c;
+$primary-l:   #f3eaff;
+$primary-d:   #351461;
+$teal:        #0d9488;
+$teal-l:      #0d948814;
+$success:     #059669;
+$success-l:   #05966914;
+$text-1:      #0f172a;
+$text-2:      #475569;
+$text-3:      #94a3b8;
+$border:      #f0ecf5;
+$shadow-sm:   0 1px 3px rgba(15, 23, 42, .04);
+$shadow-md:   0 4px 16px rgba(15, 23, 42, .07);
+$radius-sm:   10px;
+$radius-md:   16px;
+$radius-lg:   20px;
+
+/* ── Root ── */
+.ac {
+  min-height: 100vh;
+  background: $bg;
+  padding-bottom: 40px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Hero — success confirmation with animated rings
+   ════════════════════════════════════════════════════════════ */
+.ac__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px 36px;
+  background: linear-gradient(165deg, $primary 0%, darken($primary, 12%) 100%);
+  overflow: hidden;
+  text-align: center;
+}
+
+.ac__hero-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.08);
+  animation: ac-pulse 3.5s ease-in-out infinite;
+  pointer-events: none;
+
+  &--outer {
+    width: 340px; height: 340px;
+    top: -70px; left: 50%;
+    transform: translateX(-50%);
+    animation-delay: .5s;
+  }
+  &--inner {
+    width: 200px; height: 200px;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0s;
+  }
+}
+
+@keyframes ac-pulse {
+  0%, 100% { opacity: .4; transform: translateX(-50%) scale(1); }
+  50%      { opacity: .15; transform: translateX(-50%) scale(1.12); }
+}
+
+.ac__hero-check {
+  position: relative;
+  z-index: 1;
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: $success;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 8px rgba($success, .2), 0 8px 24px rgba(0,0,0,.18);
+  animation: ac-check-in .55s cubic-bezier(.175,.885,.32,1.275) both;
+  margin-bottom: 18px;
+}
+
+@keyframes ac-check-in {
+  0%   { opacity: 0; transform: scale(.3) rotate(-20deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+.ac__hero-title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: $ff;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.3;
+  letter-spacing: -.3px;
+  animation: ac-fade-up .5s ease both .15s;
+}
+
+.ac__hero-sub {
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0;
+  font-family: $ff;
+  font-size: .8125rem;
+  color: rgba(255,255,255,.65);
+  letter-spacing: .3px;
+  animation: ac-fade-up .5s ease both .25s;
+}
+
+@keyframes ac-fade-up {
+  0%   { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════════════════════
+   Body container
+   ════════════════════════════════════════════════════════════ */
+.ac__body {
+  max-width: 520px;
+  width: 100%;
+  margin: -20px auto 0;
+  padding: 0 16px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @media (min-width: 768px) {
+    padding: 0 24px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   Shared card style  (doctor + clinic)
+   ════════════════════════════════════════════════════════════ */
+.ac__card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  padding: 16px;
+  cursor: pointer;
+  transition: box-shadow .2s, border-color .2s, transform .15s;
+  animation: ac-card-in .45s ease both;
+
+  &:hover {
+    border-color: darken($border, 6%);
+    box-shadow: $shadow-md;
+    transform: translateY(-1px);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+@keyframes ac-card-in {
+  0%   { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.ac__card--doctor { animation-delay: .3s; }
+.ac__card--clinic { animation-delay: .55s; }
+
+/* Avatar */
+.ac__card-avatar {
+  flex-shrink: 0;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: $primary-l;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  &--square {
+    border-radius: $radius-sm;
+  }
+}
+
+.ac__card-initial {
+  font-family: $ff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: $primary;
+}
+
+.ac__card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ac__card-name {
+  margin: 0;
+  font-family: $ff;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: $text-1;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac__card-spec {
+  margin: 2px 0 0;
+  font-family: $ff;
+  font-size: .8125rem;
+  color: $text-2;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac__card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-family: $ff;
+  font-size: .75rem;
+  font-weight: 600;
+  color: $primary;
+}
+
+.ac__card-arrow {
+  flex-shrink: 0;
+  color: $text-3;
+  transition: transform .2s;
+}
+
+.ac__card:hover .ac__card-arrow {
+  transform: translateX(2px);
+}
+
+/* ════════════════════════════════════════════════════════════
+   Section label (Details / Patient Info)
+   ════════════════════════════════════════════════════════════ */
+.ac__section-label {
+  margin: 0 0 12px;
+  font-family: $ff;
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: $text-3;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Appointment details
+   ════════════════════════════════════════════════════════════ */
+.ac__details {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  padding: 18px 16px;
+  animation: ac-card-in .45s ease both .4s;
+}
+
+.ac__detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @media (min-width: 420px) {
+    flex-direction: row;
+    gap: 20px;
+  }
+}
+
+.ac__detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+}
+
+.ac__detail-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  min-width: 34px;
+  border-radius: 9px;
+  margin-top: 1px;
+
+  &--teal   { background: $teal-l; color: $teal; }
+  &--purple { background: $primary-l; color: $primary; }
+}
+
+.ac__detail-label {
+  display: block;
+  font-family: $ff;
+  font-size: .6875rem;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: $text-3;
+  margin-bottom: 2px;
+}
+
+.ac__detail-value {
+  display: block;
+  font-family: $ff;
+  font-size: .875rem;
+  font-weight: 600;
+  color: $text-1;
+  line-height: 1.35;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Patient information
+   ════════════════════════════════════════════════════════════ */
+.ac__patient {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  padding: 18px 16px;
+  animation: ac-card-in .45s ease both .45s;
+}
+
+.ac__patient-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @media (min-width: 420px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+}
+
+.ac__patient-field {
+  flex: 1;
+  min-width: 130px;
+}
+
+.ac__patient-label {
+  display: block;
+  font-family: $ff;
+  font-size: .6875rem;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+  color: $text-3;
+  margin-bottom: 2px;
+}
+
+.ac__patient-value {
+  display: block;
+  font-family: $ff;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: $text-1;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Amount paid
+   ════════════════════════════════════════════════════════════ */
+.ac__paid {
+  background: $success-l;
+  border: 1px solid rgba($success, .12);
+  border-radius: $radius-md;
+  padding: 14px 16px;
+  animation: ac-card-in .45s ease both .5s;
+}
+
+.ac__paid-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ac__paid-label {
+  font-family: $ff;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: darken($success, 8%);
+}
+
+.ac__paid-amount {
+  font-family: $ff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: $success;
+}
+
+/* ════════════════════════════════════════════════════════════
+   Action buttons
+   ════════════════════════════════════════════════════════════ */
+.ac__actions {
+  display: flex;
+  gap: 10px;
+  animation: ac-card-in .45s ease both .6s;
+}
+
+.ac__btn {
+  flex: 1;
+  appearance: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  border-radius: $radius-sm;
+  font-family: $ff;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s, transform .15s;
+
+  &:active { transform: translateY(1px); }
+
+  &--primary {
+    background: linear-gradient(135deg, $primary, lighten($primary, 8%));
+    color: #fff;
+    box-shadow: 0 4px 14px rgba($primary, .28);
+
+    &:hover {
+      box-shadow: 0 6px 20px rgba($primary, .38);
+    }
+  }
+
+  &--ghost {
+    background: $surface;
+    color: $text-1;
+    border: 1px solid $border;
+
+    &:hover {
+      background: $primary-l;
+      border-color: rgba($primary, .15);
+    }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   Back to profile link
+   ════════════════════════════════════════════════════════════ */
+.ac__back {
+  appearance: none;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 0;
+  font-family: $ff;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: $text-3;
+  cursor: pointer;
+  transition: color .2s;
+  animation: ac-card-in .45s ease both .65s;
+
+  &:hover { color: $primary; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   Responsive tweaks — Desktop
+   ════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) {
+  .ac__hero {
+    padding: 56px 32px 44px;
+  }
+  .ac__hero-title {
+    font-size: 1.625rem;
+  }
+  .ac__hero-check {
+    width: 76px; height: 76px;
+  }
+  .ac__body {
+    margin-top: -24px;
+    gap: 16px;
+  }
+}

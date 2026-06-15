@@ -1,0 +1,953 @@
+@use "sass:color";
+@use "tools.mediaquery" as *;
+@use "tools.typography" as *;
+@use "settings.containers" as *;
+@use "variable.scss" as *;
+@use "src/styles/components/_components.ngx-pagination.scss" as *;
+
+// ---------------------------------------------------------------------------
+// My Appointments — Modern Healthcare UI (Mobile First)
+// ---------------------------------------------------------------------------
+
+$_purple: #45197c;
+$_purple-soft: #f3eaff;
+$_text: #0f172a;
+$_muted: #64748b;
+$_subtle: #94a3b8;
+$_border: #ececf3;
+$_border-soft: #f1eef7;
+$_surface: #ffffff;
+$_surface-alt: #fafafd;
+
+$_status-upcoming: #0d9488;
+$_status-upcoming-soft: #ecfdf5;
+$_status-completed: #2563eb;
+$_status-completed-soft: #eff6ff;
+$_status-cancelled: #dc2626;
+$_status-cancelled-soft: #fef2f2;
+
+$_radius: 16px;
+$_radius-sm: 10px;
+$_radius-lg: 20px;
+$_shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
+  0 8px 24px rgba(15, 23, 42, 0.05);
+
+// ============================ Filter Menu (mat-menu) ============================
+::ng-deep {
+  .mat-mdc-menu-panel.appointment-filter {
+    max-width: 400px !important;
+    width: 400px !important;
+    margin-top: 8px !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.14),
+      0 2px 8px rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid rgba(0, 0, 0, 0.04) !important;
+    overflow: hidden !important;
+
+    @media screen and (max-width: 576px) {
+      max-width: calc(100vw - 24px) !important;
+      width: calc(100vw - 24px) !important;
+    }
+
+    .mat-mdc-menu-content {
+      padding: 0 !important;
+    }
+  }
+
+  .appointment-filter {
+    .filter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0ecf5;
+      background: linear-gradient(
+        135deg,
+        rgba($_purple, 0.03) 0%,
+        transparent 100%
+      );
+    }
+
+    .filter-header__title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      @include font-sans_pro-semibold(15px);
+      color: #1a1a2e;
+
+      svg {
+        color: $_purple;
+      }
+    }
+
+    .filter-header__actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-header__clear {
+      background: none;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      @include font-sans_pro-regular(13px);
+      color: #999;
+      cursor: pointer;
+      transition: all 0.15s;
+
+      &:hover {
+        color: #dc2626;
+        background: rgba(#dc2626, 0.06);
+      }
+    }
+
+    .filter-header__apply {
+      padding: 7px 22px;
+      background: linear-gradient(135deg, $_purple 0%, #6b3fa0 100%);
+      color: $white;
+      border: none;
+      border-radius: 10px;
+      @include font-sans_pro-semibold(13px);
+      cursor: pointer;
+      transition: box-shadow 0.2s, transform 0.15s;
+
+      &:hover {
+        box-shadow: 0 4px 14px rgba($_purple, 0.3);
+        transform: translateY(-1px);
+      }
+    }
+
+    .filter-section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      @include font-sans_pro-semibold(14px);
+      color: #333;
+
+      &__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        border-radius: 8px;
+
+        &--status {
+          background: rgba(#0d9488, 0.08);
+          color: #0d9488;
+        }
+        &--date {
+          background: rgba(#2563eb, 0.08);
+          color: #2563eb;
+        }
+      }
+    }
+
+    .filter-radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-radio {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+
+      &:hover {
+        background: rgba($_purple, 0.03);
+      }
+
+      input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      &__mark {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+        border-radius: 50%;
+        border: 2px solid #d0cdd6;
+        transition: all 0.2s;
+        position: relative;
+
+        &::after {
+          content: "";
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background: $_purple;
+          transform: scale(0);
+          transition: transform 0.15s ease;
+        }
+      }
+
+      input[type="radio"]:checked ~ .filter-radio__mark {
+        border-color: $_purple;
+        &::after {
+          transform: scale(1);
+        }
+      }
+
+      &__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        min-width: 26px;
+        border-radius: 7px;
+
+        &--upcoming {
+          background: rgba(#0d9488, 0.08);
+          color: #0d9488;
+        }
+        &--completed {
+          background: rgba(#059669, 0.08);
+          color: #059669;
+        }
+        &--cancelled {
+          background: rgba(#dc2626, 0.08);
+          color: #dc2626;
+        }
+      }
+
+      &__label {
+        @include font-sans_pro-regular(13.5px);
+        color: #333;
+      }
+    }
+
+    .filter-date-row {
+      display: flex;
+      gap: 12px;
+      padding: 4px 0 8px;
+
+      @media screen and (max-width: 576px) {
+        flex-direction: column;
+      }
+    }
+
+    .filter-date-field {
+      flex: 1;
+
+      &__label {
+        display: block;
+        @include font-sans_pro-regular(12px);
+        color: $_muted;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+    }
+  }
+}
+
+// ============================ Main Container ============================
+.appt {
+  width: 100%;
+  background: $_surface;
+  border-radius: $_radius-lg;
+  box-shadow: $_shadow;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  @media screen and (max-width: 767px) {
+    border-radius: $_radius;
+    margin: 0 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  // ============================ Header ============================
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px;
+    border-bottom: 1px solid $_border-soft;
+    background: $_surface;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    @media screen and (max-width: 767px) {
+      position: static;
+      padding: 16px;
+    }
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__header-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 12px;
+    background: $_purple-soft;
+    color: $_purple;
+  }
+
+  &__header-text {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    @include font-sans_pro-semibold(18px);
+    color: $_text;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    margin: 2px 0 0;
+    @include font-sans_pro-regular(12.5px);
+    color: $_muted;
+    line-height: 1.2;
+  }
+
+  &__filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: $_purple-soft;
+    border: 1px solid transparent;
+    color: $_purple;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+      background: color.adjust($_purple-soft, $lightness: -3%);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    &--disabled {
+      opacity: 0.5;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    @media screen and (max-width: 480px) {
+      height: 36px;
+      padding: 0 10px;
+    }
+  }
+
+  &__filter-label {
+    @include font-sans_pro-semibold(13px);
+    line-height: 1;
+
+    @media screen and (max-width: 360px) {
+      display: none;
+    }
+  }
+
+  &__filter-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $_status-cancelled;
+    display: inline-block;
+    box-shadow: 0 0 0 2px $_purple-soft;
+    margin-left: 2px;
+  }
+
+  // ============================ Quick Filter Chips ============================
+  &__chips {
+    display: flex;
+    gap: 8px;
+    padding: 12px 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-bottom: 1px solid $_border-soft;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media screen and (max-width: 767px) {
+      padding: 10px 16px;
+    }
+  }
+
+  &__chip {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: $_surface-alt;
+    border: 1px solid $_border;
+    color: $_text;
+    @include font-sans_pro-semibold(12.5px);
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: background-color 0.2s ease, color 0.2s ease,
+      border-color 0.2s ease, transform 0.15s ease;
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    &:hover {
+      background: $_surface;
+      border-color: color.adjust($_border, $lightness: -5%);
+    }
+
+    &--active {
+      background: $_purple !important;
+      color: $white !important;
+      border-color: $_purple !important;
+      box-shadow: 0 6px 14px rgba($_purple, 0.22);
+
+      .appt__chip-dot {
+        background: $white !important;
+      }
+    }
+  }
+
+  &__chip-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $_subtle;
+
+    .appt__chip--upcoming & {
+      background: $_status-upcoming;
+    }
+    .appt__chip--completed & {
+      background: $_status-completed;
+    }
+    .appt__chip--cancelled & {
+      background: $_status-cancelled;
+    }
+  }
+
+  // ============================ Section Labels ============================
+  &__section {
+    padding: 4px 24px 0;
+
+    @media screen and (max-width: 576px) {
+      padding: 4px 16px 0;
+    }
+  }
+
+  &__section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 4px;
+
+    &--upcoming {
+      color: $_status-upcoming;
+      @include font-sans_pro-semibold(11.5px);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+  }
+
+  &__section-year {
+    @include font-sans_pro-semibold(11.5px);
+    color: $_subtle;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  &__section-line {
+    flex: 1;
+    height: 1px;
+    background: $_border;
+
+    &--upcoming {
+      background: linear-gradient(
+        90deg,
+        rgba($_status-upcoming, 0.3) 0%,
+        transparent 100%
+      );
+    }
+  }
+
+  // ============================ Card ============================
+  &__card {
+    position: relative;
+    background: $_surface;
+    border: 1px solid $_border-soft;
+    border-radius: $_radius;
+    margin: 12px 0;
+    padding: 14px 16px 14px 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: box-shadow 0.2s ease, transform 0.15s ease,
+      border-color 0.2s ease;
+    animation: appt-fade-in 0.4s ease both;
+
+    &:hover {
+      border-color: $_border;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      transform: translateY(-1px);
+    }
+
+    @media screen and (max-width: 480px) {
+      padding: 14px;
+    }
+  }
+
+  &__card-accent {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+    background: $_subtle;
+
+    .appt__card--upcoming & {
+      background: linear-gradient(180deg, $_status-upcoming 0%, #0ea5a3 100%);
+    }
+    .appt__card--completed & {
+      background: linear-gradient(180deg, $_status-completed 0%, #1d4ed8 100%);
+    }
+    .appt__card--cancelled & {
+      background: linear-gradient(180deg, $_status-cancelled 0%, #b91c1c 100%);
+    }
+  }
+
+  // -------- Top row (avatar + name + status) --------
+  &__card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $_purple-soft;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid $_surface;
+    box-shadow: 0 0 0 1px $_border;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__avatar-initial {
+    @include font-sans_pro-semibold(15px);
+    color: $_purple;
+    line-height: 1;
+  }
+
+  &__identity {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__doctor-name {
+    margin: 0;
+    @include font-sans_pro-semibold(15px);
+    color: $_text;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__specialty {
+    margin: 0;
+    @include font-sans_pro-regular(12.5px);
+    color: $_muted;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    @include font-sans_pro-semibold(10.5px);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    line-height: 1;
+
+    &--upcoming {
+      background: $_status-upcoming-soft;
+      color: $_status-upcoming;
+    }
+    &--completed {
+      background: rgba(#059669, 0.1);
+      color: #059669;
+    }
+    &--cancelled {
+      background: $_status-cancelled-soft;
+      color: $_status-cancelled;
+    }
+  }
+
+  &__badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: appt-pulse 1.8s ease-in-out infinite;
+  }
+
+  // -------- Meta strip (date + info) --------
+  &__meta {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    padding: 10px 12px;
+    background: $_surface-alt;
+    border-radius: 12px;
+    border: 1px solid $_border-soft;
+  }
+
+  &__date {
+    flex-shrink: 0;
+    width: 52px;
+    border-radius: 10px;
+    background: $_surface;
+    border: 1px solid $_border;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 0;
+    text-align: center;
+
+    .appt__card--upcoming & {
+      background: linear-gradient(
+        180deg,
+        rgba($_status-upcoming, 0.08) 0%,
+        rgba($_status-upcoming, 0.02) 100%
+      );
+      border-color: rgba($_status-upcoming, 0.18);
+    }
+    .appt__card--cancelled & {
+      background: linear-gradient(
+        180deg,
+        rgba($_status-cancelled, 0.06) 0%,
+        rgba($_status-cancelled, 0.02) 100%
+      );
+      border-color: rgba($_status-cancelled, 0.16);
+    }
+  }
+
+  &__date-num {
+    @include font-sans_pro-semibold(20px);
+    color: $_text;
+    line-height: 1;
+
+    .appt__card--upcoming & {
+      color: $_status-upcoming;
+    }
+    .appt__card--cancelled & {
+      color: $_status-cancelled;
+    }
+  }
+
+  &__date-month {
+    @include font-sans_pro-semibold(10.5px);
+    color: $_muted;
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    line-height: 1;
+  }
+
+  &__meta-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  &__meta-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    @include font-sans_pro-regular(12.5px);
+    color: $_text;
+    line-height: 1.3;
+
+    svg {
+      flex-shrink: 0;
+      color: $_muted;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // -------- Actions --------
+  &__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    @media screen and (max-width: 480px) {
+      .appt__btn {
+        flex: 1;
+        justify-content: center;
+        min-width: 0;
+      }
+    }
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    @include font-sans_pro-semibold(12.5px);
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease,
+      border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+
+    &:active {
+      transform: translateY(1px);
+    }
+
+    &--primary {
+      background: $_purple;
+      color: $white;
+      box-shadow: 0 6px 14px rgba($_purple, 0.22);
+      margin-left: auto;
+
+      &:hover {
+        background: color.adjust($_purple, $lightness: -5%);
+        box-shadow: 0 8px 18px rgba($_purple, 0.28);
+      }
+
+      @media screen and (max-width: 480px) {
+        margin-left: 0;
+      }
+    }
+
+    &--ghost {
+      background: $_surface;
+      color: $_text;
+      border-color: $_border;
+
+      &:hover {
+        background: $_surface-alt;
+        border-color: color.adjust($_border, $lightness: -6%);
+      }
+    }
+
+    &--video {
+      background: $_status-upcoming;
+      color: $white;
+      box-shadow: 0 6px 14px rgba($_status-upcoming, 0.25);
+
+      &:hover {
+        background: color.adjust($_status-upcoming, $lightness: -5%);
+      }
+    }
+  }
+
+  // ============================ Pagination ============================
+  &__pagination {
+    padding: 20px 24px 24px;
+
+    @media screen and (max-width: 576px) {
+      padding: 16px;
+    }
+  }
+
+  // ============================ Empty State ============================
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px 56px;
+    gap: 14px;
+  }
+
+  &__empty-art {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+  }
+
+  &__empty-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: $_purple-soft;
+    opacity: 0.6;
+    animation: appt-pulse-ring 2.4s ease-out infinite;
+
+    &--two {
+      animation-delay: 1.2s;
+    }
+  }
+
+  &__empty-icon {
+    position: relative;
+    z-index: 1;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: $_surface;
+    color: $_purple;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba($_purple, 0.18);
+    border: 1px solid rgba($_purple, 0.08);
+  }
+
+  &__empty-text {
+    margin: 0;
+    @include font-sans_pro-semibold(17px);
+    color: $_text;
+  }
+
+  &__empty-sub {
+    margin: 0;
+    max-width: 320px;
+    @include font-sans_pro-regular(13.5px);
+    color: $_muted;
+    line-height: 1.5;
+  }
+
+  &__empty-cta {
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    background: $_purple;
+    color: $white;
+    text-decoration: none;
+    @include font-sans_pro-semibold(13.5px);
+    box-shadow: 0 8px 18px rgba($_purple, 0.25);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+
+    &:hover {
+      background: color.adjust($_purple, $lightness: -5%);
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  }
+}
+
+// ============================ Animations ============================
+@keyframes appt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes appt-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes appt-pulse-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appt__card,
+  .appt__badge-dot,
+  .appt__empty-ring {
+    animation: none !important;
+  }
+}
+
+:host::ng-deep {
+  .ngx-pagination {
+    @include ngx-pagination($_purple, $_purple);
+  }
+}

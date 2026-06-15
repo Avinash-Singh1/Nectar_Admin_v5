@@ -1,0 +1,73 @@
+$purple: #45197c;
+$lavender: #f2e8ff;
+
+.faq-section {
+  margin-bottom: 40px;
+
+  &__title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin: 0 0 20px;
+  }
+
+  &__panel {
+    margin-bottom: 8px;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    border: 1px solid #e8e0f3 !important;
+    background: #fff !important;
+
+    ::ng-deep .mat-expansion-panel-header {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+      padding: 16px 20px;
+    }
+
+    ::ng-deep .faq-section__q-title {
+      display: flex;
+      gap: 6px;
+      margin: 0;
+      width: 100%;
+    }
+
+    ::ng-deep .faq-section__q-prefix {
+      font-weight: 700;
+      color: #45197c;
+      flex-shrink: 0;
+    }
+
+    ::ng-deep .faq-section__q-text {
+      flex-grow: 1;
+      white-space: normal;
+    }
+
+    ::ng-deep .mat-expansion-panel-header:hover {
+      background: $lavender !important;
+    }
+
+    ::ng-deep .mat-expansion-panel-body {
+      padding: 0 20px 16px;
+    }
+  }
+
+  &__answer {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #555;
+    display: flex;
+    gap: 6px;
+
+    .faq-section__ans-prefix {
+      font-weight: 700;
+      color: #1a1a2e;
+      flex-shrink: 0;
+    }
+
+    .faq-section__ans-content {
+      flex-grow: 1;
+      p { margin: 0; }
+    }
+  }
+}

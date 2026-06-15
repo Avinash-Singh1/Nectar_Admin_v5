@@ -1,0 +1,310 @@
+<section class="appointment-booking">
+  <div class="appointment-booking__wrapper">
+    <!-- Gradient Hero with Step Indicator -->
+    <div class="booking-hero">
+      <div class="booking-hero__bg" aria-hidden="true"></div>
+      <div class="booking-hero__content">
+        <h1 class="booking-hero__title">Book Appointment</h1>
+        <p class="booking-hero__subtitle">A few quick details and you're done</p>
+
+        <div class="step-indicator">
+          <div class="step-indicator__step active">
+            <div class="step-indicator__circle">
+              <span>1</span>
+            </div>
+            <span class="step-indicator__label">Details</span>
+          </div>
+          <div class="step-indicator__line"></div>
+          <div class="step-indicator__step">
+            <div class="step-indicator__circle">
+              <span>2</span>
+            </div>
+            <span class="step-indicator__label">Confirmation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="appointment-booking__body">
+      <!-- Doctor Card -->
+      <div class="info-card doctor-card">
+        <div class="doctor-card__avatar-wrap">
+          <img loading="lazy" [src]="doctorDetail?.doctorPic" alt="Doctor" class="doctor-card__avatar cursor-pointer" (click)="viewDoctor()" />
+          <span class="doctor-card__badge" title="Verified Doctor" aria-label="Verified Doctor">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#fff"/>
+            </svg>
+          </span>
+        </div>
+        <div class="doctor-card__info">
+          <h2 class="doctor-card__name cursor-pointer" (click)="viewDoctor()">
+            {{ doctorDetail?.fullname || "N/A" }}
+          </h2>
+          <p class="doctor-card__speciality">
+            {{ (doctorDetail?.specialization | formatarray : "name") || "N/A" }}
+          </p>
+          <p class="doctor-card__address">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" fill="#9aa0a6"/>
+            </svg>
+            <span>{{ doctorDetail?.address || "N/A" }}</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Hospital Card (in-clinic only) -->
+      <div class="info-card hospital-card" *ngIf="this.appoitmentType==1">
+        <div class="info-card__header">
+          <span class="chip chip--clinic">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+              <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" fill="currentColor"/>
+            </svg>
+            Clinic
+          </span>
+        </div>
+        <div class="hospital-card__body">
+          <img loading="lazy" class="hospital-card__pic cursor-pointer" [src]="details?.hospital?.profilePic" alt="Hospital" (click)="viewHospital()" />
+          <div class="hospital-card__info">
+            <h3 (click)="viewHospital()" class="cursor-pointer hospital-card__name">
+              {{ details?.name }}
+            </h3>
+            <p class="hospital-card__address">
+              {{ details?.address?.locality }}, {{ details?.address?.city }}
+              {{ details?.address?.pincode }}
+            </p>
+            <button type="button" class="hospital-card__direction" (click)="openGoogleMaps(details)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                <path d="M21.71 11.29l-9-9a1 1 0 00-1.42 0l-9 9a1 1 0 000 1.42l9 9a1 1 0 001.42 0l9-9a1 1 0 000-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 011-1h5V7.5L17.5 11z" fill="currentColor"/>
+              </svg>
+              Get Directions
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Card -->
+      <div class="info-card schedule-card">
+        <div class="schedule-card__item">
+          <div class="schedule-card__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="schedule-card__text">
+            <span>Date</span>
+            <p>{{ timing?.date }}</p>
+          </div>
+        </div>
+        <div class="schedule-card__divider" aria-hidden="true"></div>
+        <div class="schedule-card__item">
+          <div class="schedule-card__icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm.5 5H11v6l5.25 3.15.75-1.23-4.5-2.67z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="schedule-card__text">
+            <span>Time</span>
+            <p>{{ timing?.time?.time }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consultation Type -->
+      <div class="form-section">
+        <div class="section-label">
+          <span class="section-label__dot"></span>
+          <span>Consultation Type</span>
+        </div>
+        <div class="consultation-list">
+          <div class="consultation-card" [class.active]="appoitmentType == '1'" (click)="getAppoinmentType('1')" *ngIf="timing?.consultFee | validFee">
+            <input type="radio" id="in-clinic" name="appointment-type" value="1" [checked]="appoitmentType == '1'" />
+            <div class="card-icon card-icon--clinic">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="card-content">
+              <label for="in-clinic" class="cursor-pointer">In-Clinic Visit</label>
+              <span class="card-subtitle">Meet doctor at the clinic</span>
+            </div>
+            <span class="card-fee">&#8377;{{ timing?.consultFee }}</span>
+          </div>
+
+          <div class="consultation-card" [class.active]="appoitmentType == '2'" (click)="getAppoinmentType('2')" *ngIf="timing?.consultVideoFee | validFee">
+            <input type="radio" id="video" name="appointment-type" value="2" [checked]="appoitmentType == '2'" />
+            <div class="card-icon card-icon--video">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="card-content">
+              <label for="video" class="cursor-pointer">Video Consultation</label>
+              <span class="card-subtitle">Consult online via video call</span>
+            </div>
+            <span class="card-fee">&#8377;{{ timing?.consultVideoFee }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Details -->
+      <div class="form-section appointment-booking__wrapper__patient-details">
+        <div class="section-label">
+          <span class="section-label__dot"></span>
+          <span>Patient Details</span>
+        </div>
+        <p class="section-help">Who is this appointment for?</p>
+
+        <div class="segmented">
+          <button type="button" class="segmented__opt" [class.active]="type == 'self'" (click)="getType('self')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="currentColor"/>
+            </svg>
+            <span>Myself</span>
+          </button>
+          <button type="button" class="segmented__opt" [class.active]="type == 'other'" (click)="getType('other')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M16 11a3 3 0 100-6 3 3 0 000 6zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05A4.5 4.5 0 0117 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/>
+            </svg>
+            <span>Someone else</span>
+          </button>
+        </div>
+
+        <div class="appointment-booking__wrapper__patient-details__data">
+          <form [formGroup]="bookingForm" class="booking-form">
+
+            <div class="field" *ngIf="type == 'self'">
+              <label>Full Name<span class="req">*</span></label>
+              <div class="field__control">
+                <svg class="field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="currentColor"/>
+                </svg>
+                <input type="text" placeholder="Full Name" formControlName="name" />
+              </div>
+              <div class="form-error"
+                *ngIf="(control['name'].touched || submitted) && control['name'].errors?.['required']">
+                Please enter your full name.
+              </div>
+            </div>
+
+            <div class="field" *ngIf="type == 'other'">
+              <label>Patient's Full Name<span class="req">*</span></label>
+              <div class="field__control">
+                <svg class="field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" fill="currentColor"/>
+                </svg>
+                <input type="text" placeholder="Enter patient's full name" formControlName="patientName" maxlength="30" />
+              </div>
+              <div class="form-error"
+                *ngIf="(control['patientName'].touched || submitted) && control['patientName'].errors?.['required']">
+                Please enter patient's name.
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Mobile Number<span class="req">*</span></label>
+              <div class="field__control">
+                <svg class="field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 00-1.02.24l-2.2 2.2a15.07 15.07 0 01-6.59-6.58l2.2-2.21c.27-.27.35-.66.24-1.01A11.36 11.36 0 018.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1z" fill="currentColor"/>
+                </svg>
+                <input type="text" placeholder="Mobile Number" [value]="'+91 ' + patientDetail?.phone" disabled />
+              </div>
+            </div>
+
+            <div class="field" *ngIf="type == 'other'">
+              <label>Patient's Mobile<span class="req">*</span></label>
+              <div class="field__control field__control--prefix">
+                <span class="field__prefix">+91</span>
+                <input type="text" placeholder="Enter patient's mobile" maxlength="10" formControlName="phone"
+                  oninput="this.value = this.value.replace(/\D/g, '').replace(/^0/,'');" />
+              </div>
+              <ng-container *ngIf="bookingForm.get('phone')?.errors">
+                <div class="form-error"
+                  *ngIf="(control['phone'].touched || submitted) && control['phone'].errors?.['required']">
+                  Please enter patient's phone number.
+                </div>
+                <div class="form-error" *ngIf="(control['phone'].touched || submitted) && control['phone'].errors?.['minlength']
+                  && (!control['phone'].errors?.['required']) && (!control['phone'].errors?.['pattern'])">
+                  Please enter valid phone number.
+                </div>
+              </ng-container>
+            </div>
+
+            <div class="field">
+              <label>Email ID <span class="req">*</span></label>
+              <div class="field__control">
+                <svg class="field__icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5z" fill="currentColor"/>
+                </svg>
+                <input type="text" maxlength="256" placeholder="name@example.com" formControlName="email" />
+              </div>
+              <div *ngIf="bookingForm.get('email')?.errors">
+                <span class="form-error"
+                  *ngIf="control['email']?.errors?.['required'] && (control['email'].touched || submitted)">
+                  {{ type === 'self' ? 'Please enter your email address.' : "Please enter patient's email address." }}
+                </span>
+                <span class="form-error"
+                  *ngIf="(control['email']?.errors?.['email'] || control['email']?.errors?.['pattern']) && (control['email'].touched || submitted) && !control['email']?.errors?.['required']">
+                  Please enter a valid email address
+                </span>
+              </div>
+            </div>
+
+            <!-- Trust badges -->
+            <div class="trust-row">
+              <div class="trust-row__item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" fill="#16a34a"/>
+                </svg>
+                <span>Secure Booking</span>
+              </div>
+              <div class="trust-row__item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" fill="#0ea5e9"/>
+                </svg>
+                <span>Free Cancellation</span>
+              </div>
+              <div class="trust-row__item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#7c3aed"/>
+                </svg>
+                <span>Verified Doctor</span>
+              </div>
+            </div>
+
+            <div class="details">
+              <div class="details__note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" fill="#9aa0a6"/>
+                </svg>
+                <p>Updates will be sent to <strong>+91 {{ patientDetail?.phone }}</strong></p>
+              </div>
+              <p class="details__terms">
+                By booking, you agree to Nectar's
+                <a>Terms &amp; Conditions</a>.
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Action Bar -->
+    <div class="sticky-action">
+      <div class="sticky-action__inner">
+        <div class="sticky-action__fee">
+          <span class="sticky-action__fee-label">Total Payable</span>
+          <span class="sticky-action__fee-amount">
+            &#8377;{{ appoitmentType == '2' ? timing?.consultVideoFee : timing?.consultFee }}
+          </span>
+        </div>
+        <button type="button" class="sticky-action__cta" (click)="confirmBooking()">
+          <span>Confirm Booking</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 12h14M13 5l7 7-7 7" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</section>

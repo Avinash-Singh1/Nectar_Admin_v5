@@ -1,0 +1,288 @@
+<section class="cb">
+  <div class="cb__shell">
+
+    <!-- Top bar -->
+    <header class="cb-topbar">
+      <button type="button" class="cb-topbar__back" (click)="backToProfile()" aria-label="Back to profile">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <h3>Booking Confirmation</h3>
+      <span class="cb-topbar__spacer"></span>
+    </header>
+
+    <!-- Hero confirmation -->
+    <div class="cb-hero">
+      <div class="cb-hero__check pulse-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <h2>{{ details?.rescheduledFrom ? 'Appointment Rescheduled' : 'Appointment Confirmed' }}</h2>
+      <p>{{ details?.rescheduledFrom ? 'Your appointment has been moved to the new slot below.' : 'An SMS confirmation has been sent to your registered number.' }}</p>
+
+      <div class="cb-hero__id">
+        <span class="cb-hero__id-label">Appointment ID</span>
+        <span class="cb-hero__id-value">{{ details?.appointmentId || '—' }}</span>
+      </div>
+    </div>
+
+    <!-- Rescheduled notice — shown only when appointment was rescheduled -->
+    <div *ngIf="details?.rescheduledFrom"
+         style="display:flex;align-items:flex-start;gap:10px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:12px 14px;margin:0 0 4px;font-size:13px;color:#78350f;">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px;">
+        <path d="M3 12a9 9 0 1015 6.7M21 21v-6h-6"/><path d="M12 7v5l3 3"/>
+      </svg>
+      <div>
+        <strong style="display:block;margin-bottom:2px;">Rescheduled · Upcoming</strong>
+        <span>New slot: <strong>{{ details?.date | date:'EEE, MMM d, yyyy · h:mm a' }}</strong></span>
+      </div>
+    </div>
+
+    <!-- Status badge for non-rescheduled appointments -->
+    <div *ngIf="!details?.rescheduledFrom && details?.status === 0"
+         style="display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;color:#166534;margin:0 0 4px;">
+      <span style="width:7px;height:7px;background:#22c55e;border-radius:50%;display:inline-block;"></span>
+      Upcoming
+    </div>
+
+    <!-- Steps -->
+    <ol class="cb-steps" aria-label="Booking progress">
+      <li class="cb-steps__item is-done">
+        <span class="cb-steps__dot">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+            <path d="M5 12.5l4 4 10-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="cb-steps__label">Booking</span>
+      </li>
+      <span class="cb-steps__line is-done"></span>
+      <li class="cb-steps__item is-done">
+        <span class="cb-steps__dot">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+            <path d="M5 12.5l4 4 10-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="cb-steps__label">Confirmed</span>
+      </li>
+      <span class="cb-steps__line"></span>
+      <li class="cb-steps__item">
+        <span class="cb-steps__dot"></span>
+        <span class="cb-steps__label">Visit</span>
+      </li>
+    </ol>
+
+    <!-- Appointment details card -->
+    <article class="cb-card cb-card--appt">
+      <header class="cb-card__head">
+        <span class="cb-card__icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.6" />
+            <path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h4>Appointment Details</h4>
+        <!-- Appointment status badge -->
+        <span *ngIf="details?.status === 0"
+              style="margin-left:auto;font-size:11px;font-weight:600;color:#166534;background:#dcfce7;border-radius:20px;padding:2px 10px;">Pending Visit</span>
+        <span *ngIf="details?.status === 1"
+              style="margin-left:auto;font-size:11px;font-weight:600;color:#1e40af;background:#dbeafe;border-radius:20px;padding:2px 10px;">Completed</span>
+      </header>
+
+      <div class="cb-meta">
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Date</span>
+          <span class="cb-meta__value">{{ details?.date | date : 'EEE, dd MMM yyyy' }}</span>
+        </div>
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Time</span>
+          <span class="cb-meta__value">{{ details?.date | date : 'hh:mm a' }}</span>
+        </div>
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Booked for</span>
+          <span class="cb-meta__value">{{ details?.fullName || '—' }}</span>
+        </div>
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Mobile</span>
+          <span class="cb-meta__value">+91 {{ details?.phone }}</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Google Meet card — shown only for video consultations -->
+    <article class="cb-card cb-card--meet" *ngIf="details?.consultationType === 'video'">
+      <header class="cb-card__head">
+        <span class="cb-card__icon" style="color:#1a73e8;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <path d="M15 10l4.55-2.56A1 1 0 0121 8.44v7.12a1 1 0 01-1.45.9L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <h4>Video Consultation</h4>
+        <span class="cb-pay-badge cb-pay-badge--paid" *ngIf="details?.videoMeetingUrl">Ready</span>
+        <span class="cb-pay-badge cb-pay-badge--pending" *ngIf="!details?.videoMeetingUrl">Preparing…</span>
+      </header>
+
+      <!-- Meet link available -->
+      <ng-container *ngIf="details?.videoMeetingUrl">
+        <div class="cb-meta">
+          <div class="cb-meta__row">
+            <span class="cb-meta__label">Platform</span>
+            <span class="cb-meta__value">Google Meet</span>
+          </div>
+          <div class="cb-meta__row">
+            <span class="cb-meta__label">Join Link</span>
+            <span class="cb-meta__value" style="word-break:break-all;font-size:12px;color:#1a73e8;">
+              {{ details?.videoMeetingUrl }}
+            </span>
+          </div>
+        </div>
+        <a [href]="details?.videoMeetingUrl" target="_blank" rel="noopener"
+          class="cb-actions__btn cb-actions__btn--primary"
+          style="display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;text-decoration:none;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <path d="M15 10l4.55-2.56A1 1 0 0121 8.44v7.12a1 1 0 01-1.45.9L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Join Google Meet
+        </a>
+      </ng-container>
+
+      <!-- Meet link not ready yet -->
+      <p *ngIf="!details?.videoMeetingUrl" style="font-size:13px;color:#666;margin:8px 0 0;">
+        Your Google Meet link is being prepared. Please refresh this page closer to your appointment time.
+      </p>
+    </article>
+
+    <!-- Payment card -->
+    <article class="cb-card cb-card--pay" *ngIf="details">
+      <header class="cb-card__head">
+        <span class="cb-card__icon cb-card__icon--pay">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2" stroke="currentColor" stroke-width="1.6"/>
+            <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="5" y1="15" x2="9" y2="15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h4>Payment Information</h4>
+        <span class="cb-pay-badge" [ngClass]="payStatusClass">{{ payStatusLabel }}</span>
+      </header>
+
+      <div class="cb-meta">
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Consultation Fee</span>
+          <span class="cb-meta__value cb-pay__fee">{{ formatFee(details.consultationFees) }}</span>
+        </div>
+        <div class="cb-meta__row" *ngIf="details.payment?.amount">
+          <span class="cb-meta__label">Amount Paid</span>
+          <span class="cb-meta__value cb-pay__fee">{{ formatPayAmount(details.payment.amount) }}</span>
+        </div>
+        <div class="cb-meta__row" *ngIf="details.payment?.paymentMethod">
+          <span class="cb-meta__label">Payment Method</span>
+          <span class="cb-meta__value cb-pay__method">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2" stroke="currentColor" stroke-width="1.8"/>
+              <line x1="1" y1="10" x2="23" y2="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            {{ details.payment?.paymentMethod | titlecase }}
+          </span>
+        </div>
+        <div class="cb-meta__row" *ngIf="details.payment?.razorpayPaymentId || details.payment?.id">
+          <span class="cb-meta__label">Reference ID</span>
+          <span class="cb-meta__value cb-pay__ref">{{ details.payment?.razorpayPaymentId || details.payment?.id }}</span>
+        </div>
+        <div class="cb-meta__row" *ngIf="details.payment?.createdAt || details.payment?.paidAt">
+          <span class="cb-meta__label">Paid On</span>
+          <span class="cb-meta__value">{{ (details.payment?.paidAt || details.payment?.createdAt) | date:'dd MMM yyyy, h:mm a' }}</span>
+        </div>
+      </div>
+
+      <!-- Refund info strip -->
+      <div class="cb-pay__refund" *ngIf="details.payment?.refund?.amount">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none">
+          <polyline points="1 4 1 10 7 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3.51 15a9 9 0 1 0 .49-3.51" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Refund of ₹{{ details.payment.refund.amount / 100 | number:'1.0-0' }} processed
+        <span *ngIf="details.payment.refund.razorpayRefundId">&nbsp;·&nbsp;{{ details.payment.refund.razorpayRefundId }}</span>
+      </div>
+    </article>
+
+    <!-- Doctor card -->
+    <article class="cb-card cb-card--person" (click)="viewDoctor()" role="button" tabindex="0">
+      <div class="cb-person__avatar">
+        <img [src]="doctorDetail?.doctorPic" alt="Doctor" loading="lazy" />
+      </div>
+      <div class="cb-person__meta">
+        <span class="cb-person__role">Doctor</span>
+        <h2>{{ doctorDetail?.fullname || 'N/A' }}</h2>
+        <p>{{ (doctorDetail?.specialization | formatarray : 'name') || 'N/A' }}</p>
+      </div>
+      <span class="cb-person__chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+          <path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+    </article>
+
+    <!-- Hospital card -->
+    <article class="cb-card cb-card--person">
+      <div class="cb-person__avatar cb-person__avatar--square" (click)="viewHospital()" role="button" tabindex="0">
+        <img [src]="details?.establishment?.pic" alt="Hospital" loading="lazy" />
+      </div>
+      <div class="cb-person__meta">
+        <span class="cb-person__role">Clinic / Hospital</span>
+        <h2 class="cursor-pointer" (click)="viewHospital()">{{ details?.establishment?.name }}</h2>
+        <p class="cb-person__addr">
+          {{ details?.establishment?.address?.locality }},
+          {{ details?.establishment?.address?.city }}
+          {{ details?.establishment?.address?.pincode }}
+        </p>
+        <button type="button" class="cb-link-btn" (click)="openGoogleMaps(details.establishment)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 22s7-7.58 7-13a7 7 0 10-14 0c0 5.42 7 13 7 13z" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          Get directions
+        </button>
+      </div>
+    </article>
+
+    <!-- Action buttons -->
+    <div class="cb-actions">
+      <button type="button" class="cb-actions__btn cb-actions__btn--ghost" (click)="cancelBooking()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        Cancel
+      </button>
+      <button type="button" class="cb-actions__btn cb-actions__btn--primary" (click)="redschduleAppoinment()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12a9 9 0 1015 6.7M21 21v-6h-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Reschedule
+      </button>
+    </div>
+
+    <!-- Sticky CTA -->
+    <div class="cb-cta">
+      <button type="button" class="cb-cta__btn" (click)="backToProfile()">
+        Back to Profile
+      </button>
+    </div>
+
+    <!-- Footer note -->
+    <p class="cb-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+        <path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <ng-container *ngIf="details?.consultationType === 'video'">
+        Join via Google Meet 10 minutes before your scheduled time. Ensure your camera and microphone are working.
+      </ng-container>
+      <ng-container *ngIf="details?.consultationType !== 'video'">
+        Please arrive 10 minutes before your appointment time.
+      </ng-container>
+    </p>
+
+  </div>
+</section>

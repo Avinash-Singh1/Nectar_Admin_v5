@@ -1,0 +1,42 @@
+<!-- Overview FAQ -->
+<section class="faq-section" *ngIf="faqOverviewArray?.length">
+  <h2 class="faq-section__title">{{ treatmentTitle }} Overview</h2>
+  <div class="faq-section__list">
+    <mat-accordion>
+      <mat-expansion-panel *ngFor="let item of faqOverviewArray" class="faq-section__panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="faq-section__q-title">
+            <span class="faq-section__q-prefix">Q.</span>
+            <span class="faq-section__q-text">{{ item?.question }}</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="faq-section__answer">
+          <span class="faq-section__ans-prefix">Ans.</span>
+          <span class="faq-section__ans-content" [innerHTML]="sanitize(item?.answer)"></span>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</section>
+
+<!-- Main FAQ -->
+<section id="faq" class="faq-section" *ngIf="faqArray?.length">
+  <h2 class="faq-section__title">Frequently Asked Questions about {{ treatmentTitle }}</h2>
+  <div class="faq-section__list">
+    <mat-accordion>
+      <mat-expansion-panel *ngFor="let item of faqArray; let i = index" class="faq-section__panel">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="faq-section__q-title">
+            <span class="faq-section__q-prefix">Q.</span>
+            <span class="faq-section__q-text">{{ item?.question }}</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="faq-section__answer">
+          <span class="faq-section__ans-prefix">Ans.</span>
+          <span class="faq-section__ans-content" [innerHTML]="sanitize(item?.answer)"></span>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </div>
+</section>
+

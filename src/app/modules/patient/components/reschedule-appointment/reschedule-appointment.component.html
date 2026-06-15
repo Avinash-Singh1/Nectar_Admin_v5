@@ -1,0 +1,129 @@
+<section class="reschedule-booking">
+  <div class="reschedule-booking__wrapper">
+    <!-- Top bar -->
+    <header class="rb-topbar">
+      <button type="button" class="rb-topbar__back" (click)="goBack()" aria-label="Go back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <h3>Reschedule Appointment</h3>
+      <span class="rb-topbar__spacer"></span>
+    </header>
+
+    <!-- Doctor card -->
+    <article class="rb-doctor" (click)="viewDoctor()" role="button" tabindex="0">
+      <div class="rb-doctor__avatar">
+        <img [src]="doctorDetail?.doctorPic" alt="Doctor" loading="lazy" />
+        <span class="rb-doctor__verified" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+            <path d="M5 12.5l4 4 10-10" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+      </div>
+      <div class="rb-doctor__meta">
+        <h2>{{ doctorDetail?.fullname || "N/A" }}</h2>
+        <p class="rb-doctor__spec">
+          {{ (doctorDetail?.specialization | formatarray : "name") || "N/A" }}
+        </p>
+        <p class="rb-doctor__addr">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 22s7-7.58 7-13a7 7 0 10-14 0c0 5.42 7 13 7 13z" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+          <span>{{ doctorDetail?.address || "N/A" }}</span>
+        </p>
+      </div>
+    </article>
+
+    <!-- Current appointment summary -->
+    <div class="rb-current">
+      <div class="rb-current__label">Current appointment</div>
+      <div class="rb-current__chips">
+        <span class="rb-chip">
+          <img loading="lazy" src="assets/images/svg/calendar.svg" alt="" />
+          <span>{{ timing?.date }}</span>
+        </span>
+        <span class="rb-chip">
+          <img loading="lazy" src="assets/images/svg/Access time.svg" alt="" />
+          <span>{{ timing?.time?.time }}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Pick a new slot -->
+    <section class="rb-picker">
+      <div class="rb-picker__head">
+        <h4>Pick a new slot</h4>
+        <p>Available time slots over the next two weeks.</p>
+      </div>
+
+      <div class="rb-picker__weeks">
+        <owl-carousel-o
+          [options]="customOptions"
+          class="rb-weeks"
+          (changed)="carouselChange($event)"
+        >
+          <ng-container *ngFor="let name of timings; let i = index">
+            <ng-template carouselSlide>
+              <p class="rb-weeks__label">{{ name }}</p>
+            </ng-template>
+          </ng-container>
+        </owl-carousel-o>
+      </div>
+
+      <div class="rb-picker__list">
+        <ng-container *ngFor="let item of selectedSlot">
+          <div class="rb-day" *ngIf="item?.slots?.length">
+            <div class="rb-day__date">
+              <span class="rb-day__dot"></span>
+              {{ item?.date | date : "EEEE, MMM d" }}
+            </div>
+
+            <div class="rb-day__group" *ngFor="let bucket of groupSlots(item?.slots)">
+              <div class="rb-day__group-head">{{ bucket.label }}</div>
+              <div class="rb-day__slots">
+                <button
+                  type="button"
+                  *ngFor="let t of bucket.items"
+                  (click)="getTime(t, item?.date)"
+                  [class.is-selected]="t === selectedTime && item?.date == selectedDate"
+                >
+                  {{ t }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rb-day rb-day--empty" *ngIf="!item?.slots?.length">
+            <div class="rb-day__date">{{ item?.date | date : "EEEE, MMM d" }}</div>
+            <p>No slots available on this day.</p>
+          </div>
+        </ng-container>
+      </div>
+    </section>
+
+    <!-- Sticky CTA -->
+    <div class="rb-cta">
+      <div class="rb-cta__summary" *ngIf="selectedTime && selectedDate; else noPick">
+        <span class="rb-cta__label">Selected</span>
+        <span class="rb-cta__value">
+          {{ selectedDate | date : "EEE, MMM d" }} · {{ selectedTime }}
+        </span>
+      </div>
+      <ng-template #noPick>
+        <div class="rb-cta__summary rb-cta__summary--muted">
+          <span class="rb-cta__label">Select a slot to continue</span>
+        </div>
+      </ng-template>
+      <button
+        type="button"
+        class="rb-cta__btn"
+        [disabled]="!selectedTime"
+        (click)="confirmAppointment()"
+      >
+        Confirm Appointment
+      </button>
+    </div>
+  </div>
+</section>

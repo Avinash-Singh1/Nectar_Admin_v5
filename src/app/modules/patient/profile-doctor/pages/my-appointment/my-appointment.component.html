@@ -1,0 +1,351 @@
+<div class="appt">
+  <!-- ========================== Header ========================== -->
+  <header class="appt__header">
+    <div class="appt__header-left">
+      <span class="appt__header-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </span>
+      <div class="appt__header-text">
+        <h2 class="appt__title">My Appointments</h2>
+        <p class="appt__subtitle" *ngIf="totalCount">
+          {{ totalCount }} {{ totalCount === 1 ? "appointment" : "appointments" }}
+        </p>
+      </div>
+    </div>
+    <button
+      class="appt__filter-btn"
+      [class.appt__filter-btn--disabled]="!totalCount"
+      [matMenuTriggerFor]="totalCount ? appointmentfilter : null"
+      #filterTrigger="matMenuTrigger"
+      type="button"
+      aria-label="Advanced filter"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+      </svg>
+      <span class="appt__filter-label">Filter</span>
+      <span
+        class="appt__filter-dot"
+        *ngIf="payload?.status !== undefined || payload?.from || payload?.to"
+        aria-label="Active filter"
+      ></span>
+    </button>
+  </header>
+
+  <!-- ========================== Quick Filter Chips ========================== -->
+  <nav class="appt__chips" aria-label="Quick filter">
+    <button
+      type="button"
+      class="appt__chip"
+      [class.appt__chip--active]="payload?.status === undefined"
+      (click)="quickFilter(undefined)"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="appt__chip appt__chip--upcoming"
+      [class.appt__chip--active]="payload?.status === 0"
+      (click)="quickFilter(0)"
+    >
+      <span class="appt__chip-dot"></span>
+      Upcoming
+    </button>
+    <button
+      type="button"
+      class="appt__chip appt__chip--completed"
+      [class.appt__chip--active]="payload?.status === 1"
+      (click)="quickFilter(1)"
+    >
+      <span class="appt__chip-dot"></span>
+      Completed
+    </button>
+    <button
+      type="button"
+      class="appt__chip appt__chip--cancelled"
+      [class.appt__chip--active]="payload?.status === -1"
+      (click)="quickFilter(-1)"
+    >
+      <span class="appt__chip-dot"></span>
+      Cancelled
+    </button>
+  </nav>
+
+  <!-- ========================== Appointment List ========================== -->
+  <ng-container *ngIf="totalCount">
+    <div
+      class="appt__section"
+      *ngFor="
+        let item of yearWiseData
+          | paginate
+            : {
+                itemsPerPage: payload.size,
+                currentPage: payload.page,
+                totalItems: totalCount
+              }
+      "
+    >
+      <!-- Section Label -->
+      <div class="appt__section-label" *ngIf="item?._id !== 0">
+        <span class="appt__section-year">{{ item?._id }}</span>
+        <span class="appt__section-line" aria-hidden="true"></span>
+      </div>
+      <div class="appt__section-label appt__section-label--upcoming" *ngIf="item?._id == 0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Upcoming</span>
+        <span class="appt__section-line appt__section-line--upcoming" aria-hidden="true"></span>
+      </div>
+
+      <!-- Cards -->
+      <article
+        class="appt__card"
+        [ngClass]="{
+          'appt__card--upcoming': i?.status == 0,
+          'appt__card--completed': i?.status == 1,
+          'appt__card--cancelled': i?.status == -1
+        }"
+        *ngFor="let i of item?.data; let idx = index"
+        [style.animation-delay.ms]="idx * 40"
+      >
+        <span class="appt__card-accent" aria-hidden="true"></span>
+
+        <!-- Top row: avatar + identity + status -->
+        <div class="appt__card-top">
+          <div class="appt__avatar">
+            <img
+              *ngIf="i?.profilePic"
+              [src]="i?.profilePic"
+              [alt]="i?.fullName"
+              loading="lazy"
+            />
+            <span class="appt__avatar-initial" *ngIf="!i?.profilePic" aria-hidden="true">
+              {{ (i?.fullName | nameInitial | uppercase) || "D" }}
+            </span>
+          </div>
+
+          <div class="appt__identity">
+            <h3 class="appt__doctor-name">{{ i?.fullName | titlecase }}</h3>
+            <p class="appt__specialty" *ngIf="i?.specialization?.length">
+              {{ i?.specialization | formatarray : "name" }}
+            </p>
+          </div>
+
+          <span class="appt__badge appt__badge--upcoming" *ngIf="i?.status == 0">
+            <span class="appt__badge-dot"></span>Upcoming
+          </span>
+          <span class="appt__badge appt__badge--completed" *ngIf="i?.status == 1">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Completed
+          </span>
+          <span class="appt__badge appt__badge--cancelled" *ngIf="i?.status == -1">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Cancelled
+          </span>
+        </div>
+
+        <!-- Meta strip: date, time, location -->
+        <div class="appt__meta">
+          <div class="appt__date">
+            <span class="appt__date-num">{{ i?.date | date : "dd" }}</span>
+            <span class="appt__date-month">{{ i?.date | date : "MMM" }}</span>
+          </div>
+          <div class="appt__meta-info">
+            <p class="appt__meta-row">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>{{ i?.date | date : "EEEE, h:mm a" }}</span>
+            </p>
+            <p class="appt__meta-row" *ngIf="i?.consultationType === 'video'; else inPerson">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              <span>Video Consultation</span>
+            </p>
+            <ng-template #inPerson>
+              <p class="appt__meta-row" *ngIf="i?.establishmentName">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>{{ i?.establishmentName }}</span>
+              </p>
+            </ng-template>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="appt__actions">
+          <button
+            class="appt__btn appt__btn--video"
+            *ngIf="i?.status == 0 && i?.consultationType === 'video'"
+            (click)="onJoinVideo(i)"
+            type="button"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            Join Video
+          </button>
+          <button
+            class="appt__btn appt__btn--ghost"
+            *ngIf="i?.status == -1"
+            (click)="bookAgain(i)"
+            type="button"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+            Book Again
+          </button>
+          <button
+            class="appt__btn appt__btn--ghost"
+            *ngIf="i?.status == 1 && i?.feedBackGiven == false"
+            (click)="shareFeedback(i)"
+            type="button"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Give Feedback
+          </button>
+          <button
+            class="appt__btn appt__btn--ghost"
+            *ngIf="i?.status == 1 && i?.feedBackGiven == true"
+            routerLink="/profile/feedbacks"
+            type="button"
+          >
+            View Feedback
+          </button>
+          <button
+            class="appt__btn appt__btn--primary"
+            (click)="viewDetails(i)"
+            type="button"
+          >
+            View Details
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </article>
+    </div>
+  </ng-container>
+
+  <!-- ========================== Pagination ========================== -->
+  <div class="appt__pagination" *ngIf="totalCount && totalCount > payload.size">
+    <pagination-controls
+      class="text-center"
+      [previousLabel]="' '"
+      [nextLabel]="' '"
+      (pageChange)="changingPage($event)"
+      [maxSize]="deviceWidth > 576 ? 7 : 3"
+    ></pagination-controls>
+  </div>
+
+  <!-- ========================== Empty State ========================== -->
+  <div class="appt__empty" *ngIf="!totalCount">
+    <div class="appt__empty-art" aria-hidden="true">
+      <span class="appt__empty-ring"></span>
+      <span class="appt__empty-ring appt__empty-ring--two"></span>
+      <span class="appt__empty-icon">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <path d="M9 16l2 2 4-4"/>
+        </svg>
+      </span>
+    </div>
+    <h3 class="appt__empty-text">No appointments yet</h3>
+    <p class="appt__empty-sub">
+      Book a consultation with top-rated doctors and your appointments will appear here.
+    </p>
+    <a routerLink="/" class="appt__empty-cta">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Find a Doctor
+    </a>
+  </div>
+</div>
+
+<!-- ========================== Advanced Filter Menu ========================== -->
+<mat-menu #appointmentfilter class="appointment-filter">
+  <div class="filter-header" (click)="$event.stopPropagation()">
+    <div class="filter-header__title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+      </svg>
+      <span>Filters</span>
+    </div>
+    <div class="filter-header__actions">
+      <button class="filter-header__clear" (click)="onResetForm()" type="button">{{ "CLEAR_FILTER" | translate }}</button>
+      <button class="filter-header__apply" (click)="onFiltering()" type="button">{{ "SAVE" | translate }}</button>
+    </div>
+  </div>
+
+  <form [formGroup]="filterForm" (click)="$event.stopPropagation()">
+    <mat-accordion>
+      <mat-expansion-panel (click)="$event.stopPropagation()">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <div class="filter-section-title">
+              <span class="filter-section-title__icon filter-section-title__icon--status">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/>
+                </svg>
+              </span>
+              <span>{{ "FILTER_BY_STATUS" | translate }}</span>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="filter-radio-group">
+          <label class="filter-radio">
+            <input type="radio" [value]="0" formControlName="status" />
+            <span class="filter-radio__mark"></span>
+            <span class="filter-radio__badge filter-radio__badge--upcoming">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <span class="filter-radio__label">{{ "UPCOMING" | translate }}</span>
+          </label>
+          <label class="filter-radio">
+            <input type="radio" [value]="1" formControlName="status" />
+            <span class="filter-radio__mark"></span>
+            <span class="filter-radio__badge filter-radio__badge--completed">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span class="filter-radio__label">{{ "COMPLETED" | translate }}</span>
+          </label>
+          <label class="filter-radio">
+            <input type="radio" [value]="-1" formControlName="status" />
+            <span class="filter-radio__mark"></span>
+            <span class="filter-radio__badge filter-radio__badge--cancelled">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </span>
+            <span class="filter-radio__label">{{ "CANCELLED" | translate }}</span>
+          </label>
+        </div>
+      </mat-expansion-panel>
+
+      <mat-expansion-panel (click)="$event.stopPropagation()" *ngIf="upcoming">
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            <div class="filter-section-title">
+              <span class="filter-section-title__icon filter-section-title__icon--date">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </span>
+              <span>{{ "FILTER_BY_DATE" | translate }}</span>
+            </div>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="filter-date-row">
+          <div class="filter-date-field">
+            <label class="filter-date-field__label">{{ "FROM" | translate }}</label>
+            <div class="matdate-input">
+              <input matInput type="text" [matDatepicker]="pickerfrom" placeholder="DD/MM/YYYY" formControlName="from" [max]="filterForm.get('to').value"/>
+              <mat-datepicker-toggle class="toggle" matIconSuffix [for]="pickerfrom"></mat-datepicker-toggle>
+              <mat-datepicker #pickerfrom></mat-datepicker>
+            </div>
+          </div>
+          <div class="filter-date-field">
+            <label class="filter-date-field__label">{{ "TO" | translate }}</label>
+            <div class="matdate-input">
+              <input matInput type="text" [matDatepicker]="pickerto" placeholder="DD/MM/YYYY" formControlName="to" [min]="filterForm.get('from').value"/>
+              <mat-datepicker-toggle class="toggle" matIconSuffix [for]="pickerto"></mat-datepicker-toggle>
+              <mat-datepicker #pickerto></mat-datepicker>
+            </div>
+          </div>
+        </div>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </form>
+</mat-menu>

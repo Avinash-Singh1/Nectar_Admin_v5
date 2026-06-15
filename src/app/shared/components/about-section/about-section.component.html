@@ -1,0 +1,449 @@
+<div class="about-section">
+  <div class="about-section__wrapper">
+    <div class="text-16 font-600 hospital-list">Hospital List</div>
+    <div class="about-section__wrapper__cards" *ngFor="let item of aboutData?.establishmentmaster; let j = index; trackBy: trackByIndex">
+      <div class="about-section__wrapper__cards__details">
+        <div>
+          <div class="address"
+            *ngIf="item?.consultationFees | validFee">
+            <div class="heading">
+              <img loading="lazy" src="assets/images/svg/location.svg" alt="" width="14" height="14" />
+              <h2>Address</h2>
+            </div>
+            <p *ngIf="
+                item?.address?.landmark &&
+                item?.address?.locality &&
+                item?.address?.city
+              ">
+              {{ item?.address?.landmark }}
+              {{ item?.address?.locality | titlecase }},
+              {{ item?.address?.city | titlecase }}
+              {{ item?.address?.pincode }}
+            </p>
+            <p *ngIf="
+                !item?.address?.landmark &&
+                !item?.address?.locality &&
+                item?.address?.city
+              ">
+              {{ item?.address?.city | titlecase }}
+              {{ item?.address?.pincode }}
+            </p>
+            <p *ngIf="
+                !item?.address?.landmark &&
+                !item?.address?.locality &&
+                !item?.address?.city
+              ">
+
+            </p>
+          </div>
+          <div
+            *ngIf="item?.consultationFees | validFee"
+            class="get-direction cursor-pointer" (click)="openGoogleMaps(item)">
+            Get Direction
+            <img loading="lazy" src="assets/images/svg/location_arrow.svg" alt="" width="14" height="14" />
+          </div>
+          <!-- <div class="name">
+            <h2 (click)="viewHospital(item)" class="cursor-pointer">
+              {{ item?.name }}
+            </h2>
+          </div> -->
+          <h2 class="name">
+            <a
+              class="hospital-link"
+              [routerLink]="['/', getCity(item), 'hospital', item?.profileSlug]"
+            >
+              {{ item?.name }}
+            </a>
+          </h2>
+
+          <!-- <div class="name">
+            <a
+              class="hospital-link"
+              [routerLink]="['/', getCity(item), 'hospital', item?.profileSlug]"
+            >
+              {{ item?.name }}
+            </a>
+          </div> -->
+
+          <div class="rating">
+            <span class="type"> {{ item?.hospitalType[j] || "" }} </span>&nbsp;&nbsp;&nbsp;
+            <br class="rating-break" />
+            <star-rating [rating]="item?.rating" [step]="0.1" [showHalfStars]="true" [readOnly]="true"></star-rating>
+            <span class="star">
+              {{ (item?.rating | number : "1.1") || "0.0" }}
+            </span>
+            <span class="total"> /5 </span>
+            <span class="review" *ngIf="item?.totalreviews <= 1">({{ item?.totalreviews || 0 }} review)</span>
+            <span class="review" *ngIf="item?.totalreviews > 1">({{ item?.totalreviews || 0 }} reviews)</span>
+          </div>
+          <div class="images-price">
+            <div class="images d-flex flex-wrap gap-3">
+              <ng-container *ngFor="let i of item?.images; let j = index; trackBy: trackByIndex">
+                <img loading="lazy" *ngIf="j < 3" class="cursor-pointer" [src]="i?.url" alt="hospital-images" height="64" width="64"
+                  (click)="viewImage(item?.images, j)" />
+              </ng-container>
+            </div>
+            <div class="price-box">
+
+              <div class="in-clinic d-flex flex-column">
+                <span
+                  *ngIf="item?.consultationFees | validFee"
+                  class="font-600 text-16 d-flex p-2" style="width: 76px; height: 45px;">
+                  <img loading="lazy" src="assets/images/inclinickblue.png" alt="consultation" class="me-1" width="16" height="16">
+                  ₹{{ item?.consultationFees }}
+                </span>
+                <p
+                  *ngIf="item?.consultationFees | validFee">
+                </p>
+
+              </div>
+
+              <!-- Video Consultation Fees -->
+              <div class="video d-flex flex-column">
+                <span
+                  *ngIf="item?.videoConsultationFees | validFee"
+                  class="font-600 text-16 d-flex p-2" style="width: 76px; height: 45px;">
+                  <img loading="lazy" src="assets/images/videogrey.png" height="16" width="16" alt="video consultation" class="me-1 ">
+                  ₹{{ item?.videoConsultationFees }}
+                </span>
+                <p
+                  *ngIf="item?.videoConsultationFees | validFee">
+                </p>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="d-flex flex-column justify-content-between">
+          <div class="desktop-timing-card">
+            <div class="desktop-timing-card__header">
+              <img loading="lazy" src="assets/images/svg/Access time.svg" alt="" width="18" height="18" />
+              <span>Consultation Timings</span>
+            </div>
+            <div class="desktop-timing-card__body">
+              <div class="desktop-timing-card__slot" *ngFor="let i of item?.establishmenttiming; trackBy: trackByIndex">
+                <ng-container *ngIf="i?.day && (i?.morning || i?.afternoon || i?.evening)">
+                  <div class="desktop-timing-card__day">{{ i?.day | titlecase }}</div>
+                  <div class="desktop-timing-card__times">
+                    <span class="desktop-timing-card__chip" *ngIf="i?.morning">{{ i?.morning }}</span>
+                    <span class="desktop-timing-card__chip" *ngIf="i?.afternoon">{{ i?.afternoon }}</span>
+                    <span class="desktop-timing-card__chip" *ngIf="i?.evening">{{ i?.evening }}</span>
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+          <div class="button" [style.opacity]="
+              item?.isActive && aboutData?.claimProfile ? '1' : '0.5'
+            ">
+            <button (click)="
+                item?.isActive && aboutData?.claimProfile
+                  ? bookAppoint(item)
+                  : ''
+              " [ngClass]="(aboutData?.consultationFees | validFee) ? '' : 'newclass'">
+              Book Appoinment
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- mobile responsive design -->
+
+      <div class="py-2 mt-2 mobile-view">
+        <div class="mobile-detail-parent">
+          <div class="d-flex gap-2">
+            <div class="hospital-profile-pic" *ngIf="aboutData?.consultationType !='video'">
+              <img loading="lazy" [src]="item?.profilePic" alt="" *ngIf="item?.profilePic" width="60" height="60" [routerLink]="['/', getCity(item), 'hospital', item?.profileSlug]" />
+              <div *ngIf="!item?.profilePic"
+                class="d-flex justify-content-center align-items-center text-18 font-600 h-100 border-grey rounded-circle"
+                style="width: 60px"
+                [routerLink]="['/', getCity(item), 'hospital', item?.profileSlug]">
+                {{ item?.name | nameInitial | uppercase }}
+              </div>
+            </div>
+            <div class="hospital-profile-pic" *ngIf="aboutData?.consultationType =='video'">
+              <img loading="lazy" [src]="aboutData?.profilePic" alt="" width="60" height="60" [routerLink]="['/', getCity(item), 'hospital', item?.profileSlug]" />
+            </div>
+            <div>
+              <p class="m-0 text-16 font-600 cursor-pointer" (click)="viewHospital(item)" [routerLink]="['/', getCity(item), 'hospital', item?.profileSlug]">
+                {{ item?.name }}
+              </p>
+              <div class="text-16 font-400">
+                {{ item?.hospitalType[j] || "" }}
+              </div>
+              <div class="text-16 font-600">
+                {{ item?.address?.locality | titlecase }}
+                {{item?.address?.locality ? ',' :''}}
+                {{ item?.address?.city | titlecase }}
+                {{ item?.address?.pincode }}
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-between mt-2">
+            <div>
+              <div class="d-flex align-items-center">
+                <star-rating [rating]="item?.rating" [step]="0.1" [showHalfStars]="true"
+                  [readOnly]="true"></star-rating>
+                <span class="font-600 text-16 text-green">
+                  {{ (item?.rating | number : "1.1") || "0.0" }}
+                </span>
+                <span class="font-600 text-16 opacity-70"> /5 </span>
+              </div>
+              <div class="font-600 text-16 opacity-70">
+                ({{ item?.totalreviews || 0 }} reviews)
+              </div>
+            </div>
+
+
+
+            <span
+              *ngIf="item?.consultationFees | validFee"
+              class="font-600 text-16 d-flex p-2">
+              <img loading="lazy" src="assets/images/inclinickblue.png" alt="consultation" class="me-1" width="16" height="16">
+              ₹{{ item?.consultationFees }} <br>
+
+            </span>
+
+            <!-- Video Consultation Fees -->
+            <span
+              *ngIf="item?.videoConsultationFees | validFee"
+              class="font-600 text-16 d-flex p-2">
+              <img loading="lazy" src="assets/images/videogrey.png" alt="video consultation" height="16" width="16" class="me-1 ">
+              ₹{{ item?.videoConsultationFees }} <br>
+
+            </span>
+
+          </div>
+        </div>
+
+        <!-- timing section -->
+
+        <div class="mobile-timing-card">
+          <div class="mobile-timing-card__header">
+            <img loading="lazy" src="assets/images/svg/Access time.svg" alt="" height="18" width="18" />
+            <span>Consultation Timings</span>
+          </div>
+          <div class="mobile-timing-card__body">
+            <div class="mobile-timing-card__slot" *ngFor="let i of item?.establishmenttiming; trackBy: trackByIndex">
+              <ng-container *ngIf="i?.day && (i?.morning || i?.afternoon || i?.evening)">
+                <div class="mobile-timing-card__day">{{ i?.day | titlecase }}</div>
+                <div class="mobile-timing-card__times">
+                  <span class="mobile-timing-card__chip" *ngIf="i?.morning">{{ i?.morning }}</span>
+                  <span class="mobile-timing-card__chip" *ngIf="i?.afternoon">{{ i?.afternoon }}</span>
+                  <span class="mobile-timing-card__chip" *ngIf="i?.evening">{{ i?.evening }}</span>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-3 py-2" *ngIf="item?.images.length">
+          <div class="text-16 font-600">
+            <img loading="lazy" src="assets/images/svg/gallery.svg" alt="" width="14" height="14" />
+            Hospital Photo
+          </div>
+          <div class="d-flex gap-3 mt-2">
+            <ng-container *ngFor="let i of item?.images; let j = index; trackBy: trackByIndex">
+              <div *ngIf="j < 4" class="border-grey border-radius-5">
+                <img loading="lazy" class="cursor-pointer" [src]="i?.url" alt="hospital-images" height="50" width="50"
+                  (click)="viewImage(item?.images, j)" style="border-radius: 5px" />
+              </div>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="mt-3 py-2 d-flex gap-4 justify-content-between">
+          <button class="mobile-book-appointment" [style.opacity]="
+              item?.isActive && aboutData?.claimProfile ? '1' : '0.5'
+            " (click)="
+              item?.isActive && aboutData?.claimProfile
+                ? openBottomSheet(item)
+                : ''
+            " [ngClass]="(aboutData?.consultationFees | validFee) ? '' : 'newclass'">
+            Book Appointment
+          </button>
+          <button class="mobile-get-direction" (click)="openGoogleMaps(item)"
+            *ngIf="!(aboutData?.consultationType === 'video') || aboutData?.videoConsultationFees === null">
+            Get Direction
+            <svg-icon src="assets/images/svg/location_arrow.svg"></svg-icon>
+          </button>
+        </div>
+      </div>
+      <!------ONLY VIDEO CONSLTAION HOSPITAL------>
+
+      <!------ONLY VIDEO CONSLTAION HOSPITAL------>
+
+
+    </div>
+    <div class="about-section__wrapper__doctor">
+      <h2>About {{ aboutData?.fullName }}</h2>
+
+      <div [class.collapsed]="!isExpanded" class="about-content" [innerHTML]="formatAboutText(aboutData?.about)">
+      </div>
+
+      <span *ngIf="aboutData?.about?.length > 200">
+        <button class="primary" color="primary" (click)="toggleReadMore()">
+          {{ isExpanded ? 'Read Less' : 'Read More' }}
+        </button>
+      </span>
+
+
+      <!--
+        Doctor credentials block — modern healthcare card grid.
+        Mobile-first: each card is a tap-to-toggle accordion with a 48px+
+        tap target, soft white surface, category accent stripe and a
+        colour-tinted icon tile. Desktop: 2-column grid, always-open
+        card with a flat heading row.
+        Uses native <details>/<summary> with [open] so all content is in
+        the DOM for Googlebot regardless of UA / interaction state.
+      -->
+      <div class="credentials" *ngIf="aboutData">
+        <header class="credentials__header">
+          <h2 class="credentials__title">Doctor Information</h2>
+          <p class="credentials__subtitle">Verified credentials, services and registrations</p>
+        </header>
+
+        <div class="credentials__grid">
+          <details class="cred-card cred-card--specs" *ngIf="aboutData?.specialization?.length" open>
+            <summary class="cred-card__head">
+              <span class="cred-card__icon" aria-hidden="true">
+                <img loading="lazy" src="assets/images/doctor-details/star.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="cred-card__heading">
+                <h3 class="cred-card__title">Specialisations</h3>
+                <span class="cred-card__count">{{ aboutData.specialization.length }}</span>
+              </span>
+              <span class="cred-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="cred-card__body">
+              <div class="chip-list">
+                <a *ngFor="let i of aboutData?.specialization; trackBy: trackByName"
+                  class="chip chip--spec"
+                  [routerLink]="specializationLink(i?.slug)">
+                  {{ i?.name || "N/A" }}
+                </a>
+              </div>
+            </div>
+          </details>
+
+          <details class="cred-card cred-card--education" *ngIf="aboutData?.education?.length" open>
+            <summary class="cred-card__head">
+              <span class="cred-card__icon" aria-hidden="true">
+                <img loading="lazy" src="assets/images/doctor-details/college-graduation.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="cred-card__heading">
+                <h3 class="cred-card__title">Education</h3>
+                <span class="cred-card__count">{{ aboutData.education.length }}</span>
+              </span>
+              <span class="cred-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="cred-card__body">
+              <ul class="cred-list">
+                <li class="cred-list__item" *ngFor="let i of aboutData?.education; trackBy: trackByIndex">
+                  <span class="cred-list__primary">{{ i?.degree }}</span>
+                  <span class="cred-list__meta" *ngIf="i?.college || i?.year">
+                    <span *ngIf="i?.college">{{ i.college }}</span>
+                    <span *ngIf="i?.college && i?.year" class="cred-list__sep">·</span>
+                    <span *ngIf="i?.year">{{ i.year }}</span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="cred-card cred-card--registrations" *ngIf="aboutData?.medicalRegistration?.length" open>
+            <summary class="cred-card__head">
+              <span class="cred-card__icon" aria-hidden="true">
+                <img loading="lazy" src="assets/images/doctor-details/form.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="cred-card__heading">
+                <h3 class="cred-card__title">Registrations</h3>
+                <span class="cred-card__count">{{ aboutData.medicalRegistration.length }}</span>
+              </span>
+              <span class="cred-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="cred-card__body">
+              <ul class="cred-list">
+                <li class="cred-list__item" *ngFor="let i of aboutData?.medicalRegistration; trackBy: trackByIndex">
+                  <span class="cred-list__primary">{{ i?.registrationNumber }}</span>
+                  <span class="cred-list__meta">
+                    <span>{{ i?.council || "N/A" }}</span>
+                    <span *ngIf="i?.year" class="cred-list__sep">·</span>
+                    <span *ngIf="i?.year">{{ i?.year }}</span>
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="cred-card cred-card--awards" *ngIf="aboutData?.award?.length" open>
+            <summary class="cred-card__head">
+              <span class="cred-card__icon" aria-hidden="true">
+                <img loading="lazy" src="assets/images/doctor-details/medal.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="cred-card__heading">
+                <h3 class="cred-card__title">Awards &amp; Recognitions</h3>
+                <span class="cred-card__count">{{ aboutData.award.length }}</span>
+              </span>
+              <span class="cred-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="cred-card__body">
+              <ul class="cred-list">
+                <li class="cred-list__item" *ngFor="let i of aboutData?.award; trackBy: trackByName">
+                  <span class="cred-list__primary">{{ i?.name }}</span>
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="cred-card cred-card--membership" *ngIf="aboutData?.membership?.length" open>
+            <summary class="cred-card__head">
+              <span class="cred-card__icon" aria-hidden="true">
+                <img loading="lazy" src="assets/images/doctor-details/premium.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="cred-card__heading">
+                <h3 class="cred-card__title">Membership</h3>
+                <span class="cred-card__count">{{ aboutData.membership.length }}</span>
+              </span>
+              <span class="cred-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="cred-card__body">
+              <ul class="cred-list">
+                <li class="cred-list__item" *ngFor="let i of aboutData?.membership; trackBy: trackByName">
+                  <span class="cred-list__primary">{{ i?.name }}</span>
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <!--
+            Certificates: gated on aboutData.certificate so the empty
+            shell (which previously rendered with no body) doesn't appear.
+            When the backend surfaces certificates this block lights up
+            automatically with no further changes.
+          -->
+          <details class="cred-card cred-card--certificates" *ngIf="aboutData?.certificate?.length" open>
+            <summary class="cred-card__head">
+              <span class="cred-card__icon" aria-hidden="true">
+                <img loading="lazy" src="assets/images/doctor-details/purple-member2.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="cred-card__heading">
+                <h3 class="cred-card__title">Certificates</h3>
+                <span class="cred-card__count">{{ aboutData.certificate.length }}</span>
+              </span>
+              <span class="cred-card__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="cred-card__body">
+              <ul class="cred-list">
+                <li class="cred-list__item" *ngFor="let i of aboutData?.certificate; trackBy: trackByName">
+                  <span class="cred-list__primary">{{ i?.name }}</span>
+                </li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

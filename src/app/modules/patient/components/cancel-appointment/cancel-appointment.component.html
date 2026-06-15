@@ -1,0 +1,296 @@
+<section class="cb cb--confirm" *ngIf="!confirmed && !cancelling">
+  <div class="cb__shell">
+    <header class="cb-topbar">
+      <button type="button" class="cb-topbar__back" (click)="declineCancel()" aria-label="Go back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <h3>Cancel Appointment</h3>
+      <span class="cb-topbar__spacer"></span>
+    </header>
+    <div class="cb-hero">
+      <div class="cb-hero__check pulse-ring" aria-hidden="true" style="background:#e53e3e;">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 9v4M12 16h.01" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>Are you sure?</h2>
+      <p>
+        Do you want to cancel your appointment with
+        <strong>{{ doctorDetail?.fullname || 'this doctor' }}</strong>
+        <ng-container *ngIf="timing?.date"> on <strong>{{ timing?.date }}</strong></ng-container>?
+      </p>
+    </div>
+    <div class="cb-actions">
+      <button type="button" class="cb-actions__btn cb-actions__btn--ghost" (click)="declineCancel()">
+        No, Go Back
+      </button>
+      <button type="button" class="cb-actions__btn cb-actions__btn--primary" (click)="confirmCancel()">
+        Yes, Cancel Appointment
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="cb cb--loading" *ngIf="cancelling">
+  <div class="cb__shell" style="text-align:center;padding:3rem 1rem;">
+    <p>Cancelling your appointment…</p>
+  </div>
+</section>
+
+<section class="cb cb--cancelled" *ngIf="confirmed">
+  <div class="cb__shell">
+
+    <!-- Top bar -->
+    <header class="cb-topbar">
+      <button
+        type="button"
+        class="cb-topbar__back"
+        (click)="goToProfile()"
+        aria-label="Back to profile"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18l-6-6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      <h3>Booking Cancelled</h3>
+      <span class="cb-topbar__spacer"></span>
+    </header>
+
+    <!-- Hero -->
+    <div class="cb-hero">
+      <div class="cb-hero__check pulse-ring" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M7 7l10 10M17 7L7 17"
+            stroke="#fff"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <h2>Appointment Cancelled</h2>
+      <p>
+        Your appointment has been cancelled successfully. We hope to see you
+        again soon.
+      </p>
+    </div>
+
+    <!-- Steps -->
+    <ol class="cb-steps" aria-label="Booking progress">
+      <li class="cb-steps__item is-done">
+        <span class="cb-steps__dot">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+            <path
+              d="M5 12.5l4 4 10-10"
+              stroke="#fff"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="cb-steps__label">Booked</span>
+      </li>
+      <span class="cb-steps__line is-done"></span>
+      <li class="cb-steps__item is-done">
+        <span class="cb-steps__dot">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
+            <path
+              d="M5 12.5l4 4 10-10"
+              stroke="#fff"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="cb-steps__label">Confirmed</span>
+      </li>
+      <span class="cb-steps__line is-cancelled"></span>
+      <li class="cb-steps__item is-cancelled">
+        <span class="cb-steps__dot">
+          <svg viewBox="0 0 24 24" width="10" height="10" fill="none">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="#fff"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="cb-steps__label">Cancelled</span>
+      </li>
+    </ol>
+
+    <!-- Appointment details card (struck-through) -->
+    <article class="cb-card cb-card--appt cb-card--appt-cancelled">
+      <header class="cb-card__head">
+        <span class="cb-card__icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+            <rect
+              x="3"
+              y="5"
+              width="18"
+              height="16"
+              rx="3"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+            <path
+              d="M16 3v4M8 3v4M3 10h18"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <h4>Appointment Details</h4>
+        <span class="cb-card__badge">Cancelled</span>
+      </header>
+
+      <div class="cb-meta">
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Date</span>
+          <span class="cb-meta__value cb-meta__value--strike">{{
+            timing?.date
+          }}</span>
+        </div>
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Time</span>
+          <span class="cb-meta__value cb-meta__value--strike">{{
+            timing?.time?.time
+          }}</span>
+        </div>
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Booked for</span>
+          <span class="cb-meta__value">{{ userData?.fullName || "—" }}</span>
+        </div>
+        <div class="cb-meta__row">
+          <span class="cb-meta__label">Mobile</span>
+          <span class="cb-meta__value">+91 {{ userData?.phone || "—" }}</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Doctor card -->
+    <article
+      class="cb-card cb-card--person"
+      (click)="viewDoctor()"
+      role="button"
+      tabindex="0"
+    >
+      <div class="cb-person__avatar">
+        <img [src]="doctorDetail?.doctorPic" alt="Doctor" loading="lazy" />
+      </div>
+      <div class="cb-person__meta">
+        <span class="cb-person__role">Doctor</span>
+        <h2>{{ doctorDetail?.fullname || "N/A" }}</h2>
+        <p>
+          {{ (doctorDetail?.specialization | formatarray : "name") || "N/A" }}
+        </p>
+        <p class="cb-person__addr">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 22s-7-7.58-7-13a7 7 0 1 1 14 0c0 5.42-7 13-7 13Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+            <circle
+              cx="12"
+              cy="9"
+              r="2.5"
+              stroke="currentColor"
+              stroke-width="1.6"
+            />
+          </svg>
+          <span>{{ doctorDetail?.address || "N/A" }}</span>
+        </p>
+      </div>
+      <span class="cb-person__chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+          <path
+            d="M9 6l6 6-6 6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+    </article>
+
+    <!-- Action buttons -->
+    <div class="cb-actions">
+      <button
+        type="button"
+        class="cb-actions__btn cb-actions__btn--ghost"
+        (click)="goToProfile()"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M15 18l-6-6 6-6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Back to Profile
+      </button>
+      <button
+        type="button"
+        class="cb-actions__btn cb-actions__btn--primary"
+        (click)="viewDoctor()"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M3 12a9 9 0 1015 6.7M21 21v-6h-6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Book Again
+      </button>
+    </div>
+
+    <!-- Sticky CTA -->
+    <div class="cb-cta">
+      <button type="button" class="cb-cta__btn" (click)="viewDoctor()">
+        Book Again
+      </button>
+    </div>
+
+    <!-- Footer note -->
+    <p class="cb-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+        <path
+          d="M12 8v5M12 16h.01"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+      Need help? Contact our support team for any assistance.
+    </p>
+  </div>
+</section>
